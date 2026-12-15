@@ -1,0 +1,661 @@
+﻿<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="utf-8"><style>
+table { border-collapse: collapse; font-family: "Times New Roman", Arial, sans-serif; font-size: 11pt; }
+th, td { border: 1px solid #888; padding: 6px; vertical-align: top; white-space: pre-wrap; }
+.hdr { background-color: #EEECE1; font-weight: bold; text-align: center; vertical-align: middle; }
+.title-row { font-weight: bold; font-size: 12pt; }
+</style></head><body><table>
+<tr>
+<td class="title-row">Project name:</td><td class="title-row"></td><td class="title-row">Warehouse Management System</td><td class="title-row">(Quản Lý kho hàng)</td><td class="title-row"></td><td class="title-row"></td><td class="title-row"></td>
+</tr>
+<tr>
+<td rowspan="2" class="hdr">Mã yêu<br />
+cầu<br />
+REQ_ID</td><td rowspan="2" class="hdr">Mã<br />
+testcase<br />
+TC_ID</td><td colspan="5" class="hdr">Test content</td>
+</tr>
+<tr>
+<td class="hdr">Chức năng<br />
+Feature</td><td class="hdr">Tiêu đề<br />
+Title</td><td class="hdr">Điều kiện test<br />
+Test precondition</td><td class="hdr">Các bước test<br />
+Test procedure</td><td class="hdr">Kết quả mong đợi<br />
+Expected result</td>
+</tr>
+<tr>
+<td>UC-01</td><td>TC-01.01</td><td>Xem màn hình tổng quan</td><td>Xem màn hình tổng quan (Luồng sự kiện chính)</td><td>Nhân viên kho đã đăng nhập thành công vào hệ thống quản lý kho hàng.</td><td>1. Nhân viên kho thực hiện bấm chọn menu Tổng quan trên thanh điều hướng chính của giao diện hệ thống.<br />
+2. Hệ thống tự động phát lệnh truy vấn ngầm xuống cơ sở dữ liệu để lấy dữ liệu biến động kho và các thông báo mới nhất trong ngày.</td><td>Hệ thống xử lý và tổng hợp dữ liệu, sau đó hiển thị trên màn hình Dashboard các thông số tổng quan như: tổng số mặt hàng, tổng số lượng tồn kho, số phiếu nhập – xuất trong ngày, số mặt hàng sắp hết và số phiếu chờ phê duyệt. Đồng thời, hiển thị các biểu đồ thống kê tình hình nhập – xuất và tồn kho.<br />
+Kết quả: Hệ thống hiển thị đầy đủ thông tin Dashboard bao gồm các chỉ số biến động kho và thông báo mới nhất.</td>
+</tr>
+<tr>
+<td>UC-01</td><td>TC-01.02</td><td>Xem màn hình tổng quan</td><td>a. Mất kết nối máy chủ</td><td>Nhân viên kho đã đăng nhập thành công vào hệ thống quản lý kho hàng.<br />
+(Tại bước 2: Mất kết nối máy chủ)</td><td>1. Nhân viên kho thực hiện bấm chọn menu Tổng quan trên thanh điều hướng chính của giao diện hệ thống.<br />
+2. Phần mềm ở phía giao diện (Frontend) tự động phát ra một yêu cầu truy vấn (API Request) tới máy chủ (Backend) để lấy dữ liệu chỉ số kho và thông báo.<br />
+3. Hết thời gian chờ (HTTP Timeout, ví dụ: 5 giây) mà không nhận được phản hồi từ máy chủ hoặc mạng Wi-Fi/4G của thiết bị bị đứt.</td><td>Lớp xử lý mạng (NetworkLayer) sẽ bắt lấy lỗi Connection Lost/Network Error.<br />
+Giao diện hiển thị:<br />
+- Vị trí: Ngay tại khu vực trung tâm của Màn hình bảng điều khiển chung (Dashboard).<br />
+- Cách hiển thị: Các khung chứa dữ liệu biểu đồ và chỉ số sẽ bị ẩn/làm mờ đi. Thay vào đó, một cửa sổ thông báo nổi (Pop-up Modal) hoặc một dải banner đỏ xuất hiện đè lên giao diện.<br />
+- Nội dung hiển thị: “không thể tải dữ liệu, vui lòng kiểm tra kết nối mạng”.</td>
+</tr>
+<tr>
+<td>UC-02</td><td>TC-02.01</td><td>Lập phiếu xuất kho hoàn trả nhà Cung Cấp</td><td>Lập phiếu xuất kho hoàn trả nhà Cung Cấp (Luồng sự kiện chính)</td><td>Nhân viên kho đã đăng nhập danh mục nhà cung cấp và hàng hóa đã có trên hệ thống.</td><td>1. Nhân viên kho truy cập menu Xuất – nhập với nhà cung cấp -&gt; Xuất kho -&gt; Phiếu xuất kho trên giao diện.<br />
+2. Nhân viên kho bấm nút Thêm mới phiếu xuất kho trên màn hình quản lý.<br />
+3. Nhân viên kho chọn tên Nhà cung cấp, nhập lý do trả hàng, dùng máy quét mã vạch sản phẩm và nhập số lượng xuất trả thực tế.<br />
+4. Nhân viên kho bấm nút Lưu để lưu phiếu xuất kho vào hệ thống. Sau đó nhân viên kho tiếp tục nhấn nút Gửi phê duyệt để chuyển phiếu xuất kho đến Quản lý kho xem xét.</td><td>Hệ thống cập nhật trạng thái phiếu xuất kho thành “Chờ phê duyệt”, đồng thời gửi thông báo đến tài khoản Quản lý kho và hiển thị thông báo “Phiếu xuất kho đã được gửi và đang chờ phê duyệt” cho Nhân viên kho.<br />
+Kết quả: Phiếu xuất kho trả nhà cung cấp được khởi tạo thành công ở trạng thái &quot;Chờ phê duyệt&quot;.</td>
+</tr>
+<tr>
+<td>UC-02</td><td>TC-02.02</td><td>Lập phiếu xuất kho hoàn trả nhà Cung Cấp</td><td>Tình huống a: Số lượng xuất trả vượt tồn kho</td><td>Nhân viên kho đã đăng nhập danh mục nhà cung cấp và hàng hóa đã có trên hệ thống.<br />
+(Tại bước 3: Tình huống a: Số lượng xuất trả vượt tồn kho)</td><td>1. Nhân viên kho truy cập menu Xuất – nhập với nhà cung cấp -&gt; Xuất kho -&gt; Phiếu xuất kho trên giao diện.<br />
+2. Nhân viên kho bấm nút Thêm mới phiếu xuất kho trên màn hình quản lý.<br />
+3. Nhân viên kho quét mã vạch sản phẩm để hệ thống tra cứu cơ sở dữ liệu lấy số lượng tồn kho hiện tại của sản phẩm.<br />
+4. Nhân viên kho nhập số lượng xuất trả lớn hơn số lượng tồn kho.</td><td>Hệ thống tự động kiểm tra và so sánh số lượng xuất trả với số lượng tồn kho hiện có. Số lượng xuất trả lớn hơn số lượng tồn kho, hệ thống xác định dữ liệu không hợp lệ và ngăn không cho lưu phiếu.<br />
+Giao diện hiển thị:<br />
+- Vị trí: Tại ô nhập &quot;Số lượng xuất trả&quot;.<br />
+- Cách hiển thị: Ô nhập số lượng được bao viền màu đỏ. Nút &quot;Lưu&quot; tự động bị khóa (Disable). Một dòng thông báo lỗi màu đỏ xuất hiện ngay bên dưới ô nhập.<br />
+- Nội dung hiển thị: &quot;Số lượng tồn kho không đủ để thực hiện xuất trả&quot;.<br />
+(Nhân viên kho điều chỉnh lại số lượng xuất trả phù hợp. Hệ thống kiểm tra lại và cho phép lưu phiếu khi dữ liệu hợp lệ.)</td>
+</tr>
+<tr>
+<td>UC-02</td><td>TC-02.03</td><td>Lập phiếu xuất kho hoàn trả nhà Cung Cấp</td><td>Tình huống b: Chưa chọn nhà cung cấp</td><td>Nhân viên kho đã đăng nhập danh mục nhà cung cấp và hàng hóa đã có trên hệ thống.<br />
+(Tại bước 3: Tình huống b: Chưa chọn nhà cung cấp)</td><td>1. Nhân viên kho truy cập menu Xuất – nhập với nhà cung cấp -&gt; Xuất kho -&gt; Phiếu xuất kho trên giao diện.<br />
+2. Nhân viên kho bấm nút Thêm mới phiếu xuất kho trên màn hình quản lý.<br />
+3. Để trống (null) trường thông tin &quot;Nhà cung cấp&quot; và nhấn nút &quot;Lưu&quot;.</td><td>Hệ thống kiểm tra thông tin nhà cung cấp. Giá trị còn trống (null), hệ thống ngăn không cho lưu phiếu.<br />
+Giao diện hiển thị:<br />
+- Vị trí: Tại trường chọn &quot;Nhà cung cấp&quot;.<br />
+- Cách hiển thị: Hệ thống tự động đưa màn hình đến vị trí ô &quot;Nhà cung cấp&quot;, bao viền đỏ xung quanh ô này và hiển thị thông báo lỗi ngay bên dưới.<br />
+- Nội dung hiển thị: &quot;Vui lòng chọn nhà cung cấp&quot;.<br />
+(Nhân viên kho chọn nhà cung cấp phù hợp và nhấn nút &quot;Lưu&quot; lại.)</td>
+</tr>
+<tr>
+<td>UC-03</td><td>TC-03.01</td><td>Lập phiếu nhập kho từ nhà cung cấp</td><td>Lập phiếu nhập kho từ nhà cung cấp (Luồng sự kiện chính)</td><td>Nhân viên kho đã đăng nhập vào hệ thống.</td><td>1. Nhân viên kho truy cập menu Xuất – nhập với nhà cung cấp &gt; Nhập kho -&gt; Phiếu nhập kho.<br />
+2. Nhân viên kho bấm nút Tạo phiếu nhập kho.<br />
+3. Nhân viên kho chọn thông tin nhà cung cấp, quét mã vạch hàng hóa thực tế và nhập số lượng thực nhận vào form.<br />
+4. Nhân viên kho bấm nút Lưu phiếu.</td><td>Hệ thống kiểm tra tính hợp lệ của thông tin phiếu nhập kho , hệ thống lưu phiếu nhập kho cùng chi tiết hàng hóa vào cơ sở dữ liệu, cập nhật số lượng tồn kho tương ứng và hiển thị thông báo tạo phiếu nhập kho thành công.Không hợp lệ hệ thống hiển thị thông báo lỗi để nhân viên kho kiểm tra và bổ sung.<br />
+Kết quả: Phiếu nhập kho được lưu trên hệ thống và chuyển Quản lý kho phê duyệt.</td>
+</tr>
+<tr>
+<td>UC-03</td><td>TC-03.02</td><td>Lập phiếu nhập kho từ nhà cung cấp</td><td>Tình huống ngoại lệ: Mã vạch sản phẩm không tồn tại trong hệ thống</td><td>Nhân viên kho đã đăng nhập vào hệ thống.<br />
+(Tại bước 3: Tình huống ngoại lệ: Mã vạch sản phẩm không tồn tại trong hệ thống)</td><td>1. Nhân viên kho truy cập menu Xuất – nhập với nhà cung cấp &gt; Nhập kho -&gt; Phiếu nhập kho.<br />
+2. Nhân viên kho bấm nút Tạo phiếu nhập kho.<br />
+3. Nhân viên kho quét mã vạch sản phẩm hoặc nhập mã thủ công không có trong bảng Danh_Muc_Hang_Hoa.</td><td>Hệ thống tiếp nhận mã sản phẩm và thực hiện tra cứu trong bảng Danh_Muc_Hang_Hoa của cơ sở dữ liệu. Không tìm thấy mã vạch tương ứng, hệ thống xác định sản phẩm chưa được khai báo trong danh mục hàng hóa, từ chối tiếp nhận sản phẩm và không cho phép thêm sản phẩm vào danh sách hàng nhập.<br />
+Giao diện hiển thị:<br />
+- Vị trí: Tại khu vực quét mã vạch trên màn hình lập phiếu nhập kho.<br />
+- Cách hiển thị: Hệ thống hiển thị thông báo lỗi dạng Pop-up, đồng thời đánh dấu ô nhập mã vạch bằng viền đỏ. Sản phẩm không hợp lệ không được thêm vào danh sách hàng nhập.<br />
+- Nội dung hiển thị: &quot;Sản phẩm chưa có trong danh mục hệ thống&quot;.<br />
+Hướng xử lý: Nhân viên kho kiểm tra lại mã vạch.  Sản phẩm chưa được khai báo, cần thực hiện khai báo sản phẩm vào danh mục hàng hóa trước khi tiếp tục lập phiếu nhập kho.</td>
+</tr>
+<tr>
+<td>UC-04</td><td>TC-04.01</td><td>Lập lệnh và phiếu xuất kho nội bộ</td><td>Lập lệnh và phiếu xuất kho nội bộ (Luồng sự kiện chính)</td><td>Kho và chi nhánh đích đã tồn tại trong danh sách quản lý.</td><td>1. Nhân viên kho truy cập menu Xuất – nhập với nội bộ → Xuất kho → Phiếu xuất kho trên giao diện hệ thống.<br />
+2. Nhân viên kho nhấn nút Tạo mới để bắt đầu lập phiếu xuất kho nội bộ.<br />
+3. Nhân viên kho chọn kho/chi nhánh nhận hàng, chọn danh sách hàng hóa cần xuất và nhập số lượng xuất tương ứng vào biểu mẫu.<br />
+4. Nhân viên kho nhấn nút Lưu phiếu để lưu thông tin phiếu xuất kho nội bộ.</td><td>Hệ thống kiểm tra tính hợp lệ của thông tin phiếu xuất kho, kiểm tra số lượng hàng hóa yêu cầu xuất có đáp ứng số lượng tồn kho hiện có hay không.Số lượng tồn kho đáp ứng đủ, hệ thống lưu thông tin phiếu xuất kho cùng chi tiết hàng hóa vào cơ sở dữ liệu và cập nhật lại số lượng tồn kho của kho xuất.<br />
+Hệ thống hiển thị thông báo &quot;Tạo phiếu xuất kho nội bộ thành công&quot; và cập nhật phiếu vừa tạo vào danh sách quản lý phiếu xuất kho.<br />
+Kết quả: Lệnh và phiếu xuất kho nội bộ được lưu thành công trên hệ thống.</td>
+</tr>
+<tr>
+<td>UC-04</td><td>TC-04.02</td><td>Lập lệnh và phiếu xuất kho nội bộ</td><td>a. Kho nhận trùng Kho xuất</td><td>Kho và chi nhánh đích đã tồn tại trong danh sách quản lý.<br />
+(Tại bước 3: a. Kho nhận trùng Kho xuất)</td><td>1. Nhân viên kho truy cập menu Xuất – nhập với nội bộ → Xuất kho → Phiếu xuất kho trên giao diện hệ thống.<br />
+2. Nhân viên kho nhấn nút Tạo mới để bắt đầu lập phiếu xuất kho nội bộ.<br />
+3. Nhân viên kho chọn kho/chi nhánh nhận hàng trùng với mã kho xuất hiện tại được liên kết với tài khoản đang đăng nhập.</td><td>Hệ thống tự động so sánh mã kho nhận với mã kho xuất. Nếu mã kho nhận trùng với mã kho xuất, hệ thống xác định thông tin không hợp lệ và ngăn không cho lưu phiếu xuất kho.<br />
+Giao diện hiển thị:<br />
+- Vị trí: Tại ô chọn Kho/Chi nhánh nhận trên màn hình lập phiếu xuất kho nội bộ.<br />
+- Cách hiển thị: Ô chọn kho nhận được bao viền đỏ, đồng thời nút Lưu phiếu bị khóa (Disable). Một dòng thông báo lỗi xuất hiện ngay bên dưới ô chọn kho.<br />
+- Nội dung hiển thị: &quot;Kho nhận phải khác kho xuất&quot;.<br />
+Hướng xử lý: Nhân viên kho chọn lại kho/chi nhánh nhận khác với kho xuất để tiếp tục lập phiếu.</td>
+</tr>
+<tr>
+<td>UC-05</td><td>TC-05.01</td><td>Lập lệnh và phiếu nhập kho nội bộ</td><td>Lập lệnh và phiếu nhập kho nội bộ (Luồng sự kiện chính)</td><td>Đã có lệnh điều chuyển gửi từ kho xuất nội bộ.</td><td>1. Nhân viên kho truy cập menu Xuất – nhập với nội bộ → Nhập kho → Phiếu nhập kho trên giao diện hệ thống.<br />
+2. Nhân viên kho chọn mã lệnh xuất kho tương ứng từ danh sách điều chuyển hiển thị trên màn hình.<br />
+3. Nhân viên kho thực hiện đối soát số lượng hàng hóa nhận thực tế tại kho, kiểm tra thông tin hàng hóa và nhập số lượng thực nhận vào biểu mẫu.<br />
+4. Nhân viên kho nhấn nút Tạo phiếu nhập kho nội bộ để xác nhận lập phiếu nhập.</td><td>Hệ thống kiểm tra tính hợp lệ của thông tin phiếu nhập, đối chiếu số lượng thực nhận với thông tin trên lệnh xuất kho và lưu thông tin phiếu nhập cùng chi tiết hàng hóa vào cơ sở dữ liệu.<br />
+Hệ thống cập nhật số lượng tồn kho của kho nhận theo số lượng hàng hóa thực nhận và hiển thị thông báo &quot;Tạo phiếu nhập kho nội bộ thành công&quot; trên màn hình.<br />
+Kết quả: Phiếu nhập kho nội bộ được tạo thành công chờ Quản lý kho duyệt tăng tồn kho.</td>
+</tr>
+<tr>
+<td>UC-05</td><td>TC-05.02</td><td>Lập lệnh và phiếu nhập kho nội bộ</td><td>a. Số lượng thực nhận bị thiếu</td><td>Đã có lệnh điều chuyển gửi từ kho xuất nội bộ.<br />
+(Tại bước 3: a. Số lượng thực nhận bị thiếu so với lệnh điều chuyển)</td><td>1. Nhân viên kho truy cập menu Xuất – nhập với nội bộ → Nhập kho → Phiếu nhập kho trên giao diện hệ thống.<br />
+2. Mở lệnh nhập từ danh sách điều chuyển (hệ thống đã tải sẵn con số Số_Lượng_Xuất_Gốc).<br />
+3. Nhân viên kho đếm hàng thực tế và gõ con số vào ô &quot;Số lượng thực nhận&quot; sao cho &quot;Độ chênh lệch&quot; = &quot;Số lượng xuất gốc&quot; - &quot;Số lượng thực nhận&quot; &gt; 0.<br />
+4. Nhập chữ vào ô &quot;Ghi chú&quot; (ví dụ: gõ &quot;Giao thiếu&quot;) và nhấn lưu phiếu.</td><td>Hệ thống làm phép tính &quot;Độ chênh lệch&quot; = &quot;Số lượng xuất gốc&quot; - &quot;Số lượng thực nhận&quot; &gt; 0 và nhận biết đơn hàng bị thiếu so với thực tế.<br />
+Giao diện hiển thị:<br />
+- Vị trí: Ngay tại dòng sản phẩm bị thiếu trên bảng chi tiết nhập kho.<br />
+- Cách hiển thị: Dòng sản phẩm bị thiếu được đổi màu sang sắc vàng/cam nổi bật. Hệ thống bật thêm ô &quot;Ghi chú&quot; và yêu cầu Nhân viên kho bắt buộc phải nhập chữ vào đây (ví dụ: gõ &quot;Giao thiếu&quot;).<br />
+- Hành vi xử lý: Phiếu vẫn cho phép lưu nhưng hệ thống tự động ghi nhận nhãn &quot;Nhập thiếu&quot; vào lịch sử giao dịch để Quản lý kho dễ dàng đối soát.</td>
+</tr>
+<tr>
+<td>UC-06</td><td>TC-06.01</td><td>Lập phiếu xuất kho cho nhân viên bán hàng</td><td>Lập phiếu xuất kho cho nhân viên bán hàng (Luồng sự kiện chính)</td><td>Nhân viên bán hàng đã được tạo thông tin trong danh mục.</td><td>1. Nhân viên kho truy cập menu Xuất – nhập với nhân viên bán hàng → Xuất kho → Phiếu xuất kho trên giao diện hệ thống.<br />
+2. Nhân viên kho nhấn nút Tạo mới để bắt đầu lập phiếu xuất kho cho nhân viên bán hàng.<br />
+3. Nhân viên kho chọn tên Nhân viên bán hàng nhận hàng từ danh sách thả xuống.<br />
+4. Nhân viên kho nhập mã hàng hóa, quét mã vạch sản phẩm và nhập số lượng hàng hóa cần xuất cấp vào biểu mẫu.<br />
+5. Nhân viên kho nhấn nút Lưu phiếu xuất để lưu thông tin giao dịch.</td><td>Hệ thống kiểm tra tính hợp lệ của thông tin, đối chiếu số lượng hàng hóa với tồn kho hiện có và lưu phiếu xuất vào cơ sở dữ liệu.<br />
+Hệ thống cập nhật số lượng tồn kho và ghi nhận số lượng hàng hóa đã xuất cấp cho nhân viên bán hàng, đồng thời hiển thị thông báo &quot;Tạo phiếu xuất kho thành công&quot; trên màn hình.<br />
+Kết quả: Phiếu xuất kho cho nhân viên bán hàng được cập nhật lên hệ thống.</td>
+</tr>
+<tr>
+<td>UC-06</td><td>TC-06.02</td><td>Lập phiếu xuất kho cho nhân viên bán hàng</td><td>a. Không tìm thấy tên nhân viên bán hàng</td><td>Nhân viên bán hàng đã được tạo thông tin trong danh mục.<br />
+(Tại bước 2: a. Không tìm thấy tên nhân viên bán hàng)</td><td>1. Nhân viên kho truy cập menu Xuất – nhập với nhân viên bán hàng → Xuất kho → Phiếu xuất kho trên giao diện hệ thống.<br />
+2. Nhân viên kho nhấn nút Tạo mới để bắt đầu lập phiếu xuất kho cho nhân viên bán hàng.<br />
+3. Nhân viên kho nhập tên hoặc mã nhân viên bán hàng không tìm thấy trong bảng Danh_Muc_Nhan_Vien_Ban_Hang hoặc đã ngừng hoạt động vào ô tìm kiếm.</td><td>Hệ thống thực hiện tra cứu thông tin trong bảng Danh_Muc_Nhan_Vien_Ban_Hang của cơ sở dữ liệu. Không tìm thấy nhân viên tương ứng hoặc nhân viên đã ngừng hoạt động, hệ thống xác định thông tin nhân viên không hợp lệ và không cho phép tiếp tục lập phiếu xuất kho.<br />
+Giao diện hiển thị:<br />
+- Vị trí: Ngay bên dưới ô tìm kiếm Tên nhân viên bán hàng.<br />
+- Cách hiển thị: Danh sách kết quả tìm kiếm không hiển thị nhân viên phù hợp. Đồng thời, hệ thống đánh dấu ô tìm kiếm bằng viền đỏ và hiển thị thông báo lỗi bên dưới.<br />
+- Nội dung hiển thị: &quot;Nhân viên không tồn tại hoặc đã ngừng hoạt động trong danh mục&quot;.<br />
+Hướng xử lý: Nhân viên kho kiểm tra lại tên hoặc mã nhân viên bán hàng và chọn nhân viên hợp lệ từ danh sách gợi ý.</td>
+</tr>
+<tr>
+<td>UC-07</td><td>TC-07.01</td><td>Lập phiếu nhập kho thu hồi từ nhân viên bán hàng</td><td>Lập phiếu nhập kho thu hồi từ nhân viên bán hàng (Luồng sự kiện chính)</td><td>Nhân viên bán hàng có lượng hàng hóa đã nhận nhưng chưa bán hết cần nộp lại.</td><td>1. Nhân viên kho truy cập menu Xuất – nhập với nhân viên bán hàng → Nhập kho → Phiếu nhập kho.<br />
+2. Nhân viên kho nhấn nút Tạo mới phiếu nhập kho.<br />
+3. Nhân viên kho chọn tên nhân viên bán hàng nộp lại hàng từ danh sách trên giao diện.<br />
+4. Nhân viên kho quét mã vạch hoặc nhập mã sản phẩm, sau đó nhập số lượng hàng hóa thu hồi thực tế.<br />
+5. Nhân viên kho nhấn nút Xác nhận thu hồi.</td><td>Hệ thống kiểm tra tính hợp lệ của thông tin nhân viên, sản phẩm và số lượng hàng hóa được thu hồi.<br />
+Hệ thống lưu phiếu nhập kho thu hồi vào cơ sở dữ liệu.<br />
+Hệ thống cập nhật số lượng tồn kho tăng tương ứng với số hàng hóa thu hồi và giảm số lượng hàng đang do nhân viên bán hàng nắm giữ.<br />
+Hệ thống hiển thị thông báo “Thu hồi hàng hóa thành công” và cập nhật phiếu vừa tạo vào danh sách quản lý phiếu nhập kho.<br />
+Kết quả: Phiếu nhập kho thu hồi được khởi tạo thành công.</td>
+</tr>
+<tr>
+<td>UC-07</td><td>TC-07.02</td><td>Lập phiếu nhập kho thu hồi từ nhân viên bán hàng</td><td>a. Hàng hóa thu hồi bị hỏng và lỗi</td><td>Nhân viên bán hàng có lượng hàng hóa đã nhận nhưng chưa bán hết cần nộp lại.<br />
+(Tại bước 3: a. Hàng hóa thu hồi bị hỏng và lỗi)</td><td>1. Nhân viên kho truy cập menu Xuất – nhập với nhân viên bán hàng → Nhập kho → Phiếu nhập kho và nhấn Tạo mới phiếu nhập kho, chọn tên nhân viên bán hàng.<br />
+2. Nhân viên kho quét mã vạch hoặc nhập mã sản phẩm, nhập số lượng hàng hóa thu hồi thực tế.<br />
+3. Khi phát hiện sản phẩm bị hỏng hoặc lỗi, Nhân viên kho tích chọn trạng thái “Hàng lỗi” tại sản phẩm tương ứng.<br />
+4. Nhân viên kho nhấn “Xác nhận thu hồi”.</td><td>Hệ thống kiểm tra tính hợp lệ của thông tin nhân viên, sản phẩm, số lượng và trạng thái hàng hóa được thu hồi.<br />
+Hệ thống ghi nhận trạng thái sản phẩm với thuộc tính Quality_Status = Faulty.<br />
+Giao diện hiển thị:<br />
+- Vị trí: Tại cột “Phân loại trạng thái” trong danh sách hàng hóa thu hồi.<br />
+- Cách hiển thị: Sản phẩm được đánh dấu “Hàng lỗi” sẽ hiển thị nhãn màu cam hoặc đỏ để dễ nhận biết.<br />
+- Hành vi xử lý: Khi Nhân viên kho nhấn “Xác nhận thu hồi”, hệ thống tự động phân loại và chuyển số lượng hàng lỗi vào “Khu vực hàng chờ xử lý”, không cộng vào lượng hàng tồn kho có thể xuất bán bình thường. Đồng thời, hệ thống giảm số lượng hàng đang do nhân viên bán hàng nắm giữ tương ứng.</td>
+</tr>
+<tr>
+<td>UC-08</td><td>TC-08.01</td><td>Lập phiếu kiểm kê kho</td><td>Lập phiếu kiểm kê kho (Luồng sự kiện chính)</td><td>Đang trong đợt kiểm kê kho định kỳ hoặc đột xuất.</td><td>1. Nhân viên kho truy cập menu Quản lý kiểm kê.<br />
+2. Nhân viên kho chọn vị trí, dãy hoặc kệ hàng cần thực hiện kiểm kê.<br />
+3. Nhân viên kho tiến hành kiểm đếm hàng hóa thực tế và nhập số lượng đếm được vào hệ thống.<br />
+4. Nhân viên kho nhấn nút Cập nhật vào hệ thống.</td><td>Hệ thống kiểm tra tính hợp lệ của dữ liệu kiểm kê và đối chiếu số lượng thực tế với số lượng tồn kho trên sổ sách.<br />
+Hệ thống tự động tính toán mức chênh lệch giữa số lượng thực tế và số lượng trên hệ thống.<br />
+Hệ thống lưu kết quả kiểm kê và tạo phiếu kiểm kê với trạng thái “Chờ phê duyệt”.<br />
+Hệ thống gửi thông báo kèm phiếu kiểm kê đến Quản lý kho để xem xét và phê duyệt.<br />
+Kết quả: Phiếu kiểm kê lưu thành công ở trạng thái chờ Quản lý kho duyệt.</td>
+</tr>
+<tr>
+<td>UC-08</td><td>TC-08.02</td><td>Lập phiếu kiểm kê kho</td><td>a. Bỏ trống số lượng sản phẩm trong đợt kiểm kê</td><td>Đang trong đợt kiểm kê kho định kỳ hoặc đột xuất.<br />
+(Tại bước 3: a. Bỏ trống số lượng sản phẩm trong đợt kiểm kê)</td><td>1. Nhân viên kho truy cập menu Quản lý kiểm kê.<br />
+2. Nhân viên kho chọn vị trí, dãy hoặc kệ cần kiểm kê (hệ thống hiển thị danh sách các sản phẩm cần kiểm đếm).<br />
+3. Để trống (giá trị NULL) ô “Số lượng thực đếm” của một sản phẩm.<br />
+4. Nhân viên kho nhấn nút “Cập nhật vào hệ thống”.</td><td>Hệ thống tiến hành kiểm tra lần lượt ô “Số lượng thực đếm” của từng sản phẩm. Phát hiện có sản phẩm chưa được nhập số lượng (giá trị NULL hoặc để trống), hệ thống xác định dữ liệu kiểm kê chưa đầy đủ và không cho phép tiếp tục gửi phiếu.<br />
+Giao diện hiển thị:<br />
+- Vị trí: Hệ thống tự động cuộn đến dòng sản phẩm có ô số lượng bị bỏ trống.<br />
+- Cách hiển thị: Ô nhập số lượng của sản phẩm bị bỏ sót được viền đỏ để nhân viên dễ nhận biết. Đồng thời, hệ thống hiển thị thông báo lỗi.<br />
+- Nội dung hiển thị: “Có mặt hàng chưa được nhập số lượng kiểm đếm”.<br />
+Hướng xử lý: Nhân viên kho nhập đầy đủ số lượng thực tế cho các sản phẩm còn thiếu, sau đó nhấn lại nút “Cập nhật vào hệ thống”.</td>
+</tr>
+<tr>
+<td>UC-09</td><td>TC-09.01</td><td>Phê duyệt lệnh, phiếu và kiểm kê</td><td>Phê duyệt lệnh, phiếu và kiểm kê (Luồng sự kiện chính)</td><td>Có các lệnh-phiếu hoặc đợt kiểm kê đang ở trạng thái &quot;Chờ phê duyệt&quot;.</td><td>1. Quản lý kho truy cập vào tính năng Phê duyệt trên hệ thống.<br />
+2. Hệ thống hiển thị danh sách các lệnh, phiếu và phiếu kiểm kê đang ở trạng thái “Chờ duyệt”.<br />
+3. Quản lý kho chọn và mở xem thông tin chi tiết của từng chứng từ.<br />
+4. Quản lý kho kiểm tra thông tin và nhấn nút “Phê duyệt”.</td><td>Hệ thống cập nhật trạng thái chứng từ thành “Đã duyệt”.<br />
+Hệ thống thực hiện điều chỉnh số lượng tồn kho theo nội dung chứng từ đã được phê duyệt và lưu kết quả vào cơ sở dữ liệu.<br />
+Hệ thống hiển thị thông báo “Phê duyệt thành công”.<br />
+Kết quả: Trạng thái phiếu-lệnh được cập nhật thành &quot;Đã duyệt&quot; (tồn kho thay đổi).</td>
+</tr>
+<tr>
+<td>UC-09</td><td>TC-09.02</td><td>Phê duyệt lệnh, phiếu và kiểm kê</td><td>a. Từ chối phê duyệt</td><td>Có các lệnh-phiếu hoặc đợt kiểm kê đang ở trạng thái &quot;Chờ phê duyệt&quot;.<br />
+(Tại bước 4: a. Từ chối phê duyệt)</td><td>1. Quản lý kho truy cập vào tính năng Phê duyệt, mở xem thông tin chi tiết chứng từ đang chờ duyệt.<br />
+2. Khi kiểm tra thông tin chứng từ, phát hiện thông tin không chính xác hoặc chưa hợp lý, Quản lý kho chọn chức năng “Từ chối” (nút “Từ chối” bên cạnh nút “Phê duyệt”).<br />
+3. Quản lý kho nhập lý do từ chối và xác nhận.</td><td>Hệ thống yêu cầu Quản lý kho nhập lý do từ chối (“Vui lòng nhập lý do từ chối phê duyệt”).<br />
+Sau khi xác nhận, hệ thống cập nhật trạng thái chứng từ thành “Bị từ chối” và lưu lý do từ chối vào cơ sở dữ liệu.<br />
+Hệ thống gửi thông báo đến Nhân viên kho để biết và thực hiện điều chỉnh nếu cần.</td>
+</tr>
+<tr>
+<td>UC-09</td><td>TC-09.03</td><td>Phê duyệt lệnh, phiếu và kiểm kê</td><td>Tình huống 2: Chứng từ đã được người khác phê duyệt trước đó</td><td>Có các lệnh-phiếu hoặc đợt kiểm kê đang ở trạng thái &quot;Chờ phê duyệt&quot;.<br />
+(Tại bước 4: Tình huống 2: Chứng từ đã được người khác phê duyệt trước đó)</td><td>1. Quản lý kho mở một chứng từ đang chờ duyệt.<br />
+2. Chứng từ đó đã được một Quản lý kho khác phê duyệt hoặc từ chối trước đó.</td><td>Hệ thống kiểm tra trạng thái hiện tại của chứng từ. Do chứng từ đã được một Quản lý kho khác phê duyệt hoặc từ chối trước đó, hệ thống không cho phép tiếp tục thực hiện thao tác phê duyệt và tải lại trạng thái mới nhất của chứng từ.<br />
+Giao diện hiển thị:<br />
+- Vị trí: Tại màn hình chi tiết chứng từ.<br />
+- Cách hiển thị: Các nút “Phê duyệt” và “Từ chối” bị vô hiệu hóa.<br />
+- Nội dung hiển thị: “Chứng từ đã được xử lý bởi người dùng khác. Vui lòng tải lại danh sách”.</td>
+</tr>
+<tr>
+<td>UC-09</td><td>TC-09.04</td><td>Phê duyệt lệnh, phiếu và kiểm kê</td><td>Tình huống 3: Thiếu lý do khi từ chối phê duyệt</td><td>Có các lệnh-phiếu hoặc đợt kiểm kê đang ở trạng thái &quot;Chờ phê duyệt&quot;.<br />
+(Tại bước 4: Tình huống 3: Thiếu lý do khi từ chối phê duyệt)</td><td>1. Quản lý kho mở màn hình chi tiết chứng từ và nhấn nút “Từ chối”.<br />
+2. Hệ thống hiển thị ô nhập lý do từ chối.<br />
+3. Quản lý kho không nhập lý do mà nhấn xác nhận.</td><td>Hệ thống kiểm tra và phát hiện trường thông tin còn trống, không thực hiện từ chối chứng từ.<br />
+Giao diện hiển thị:<br />
+- Vị trí: Ngay bên dưới ô nhập lý do từ chối.<br />
+- Cách hiển thị: Ô nhập được viền đỏ và hiển thị thông báo.<br />
+- Nội dung hiển thị: “Vui lòng nhập lý do từ chối phê duyệt”.<br />
+Hướng xử lý: Quản lý kho nhập lý do đầy đủ và xác nhận lại.</td>
+</tr>
+<tr>
+<td>UC-10</td><td>TC-10.01</td><td>Xem báo cáo nhập kho</td><td>Xem báo cáo nhập kho (Luồng sự kiện chính)</td><td>Quản lý kho đã đăng nhập vào hệ thống.</td><td>1. Quản lý kho truy cập menu Báo cáo thống kê → Báo cáo nhập kho trên giao diện hệ thống.<br />
+2. Quản lý kho lựa chọn các tiêu chí lọc dữ liệu như khoảng thời gian (ngày, tuần, tháng, năm) và nhà cung cấp.<br />
+3. Quản lý kho nhấn nút &quot;Thống kê&quot; để yêu cầu hệ thống tổng hợp dữ liệu nhập kho.<br />
+4. Quản lý kho nhấn nút &quot;Xuất báo cáo&quot; để yêu cầu hệ thống xuất dữ liệu thống kê thành file báo cáo và tải về máy khi cần.</td><td>Hệ thống tiếp nhận các điều kiện lọc, truy vấn dữ liệu nhập kho từ cơ sở dữ liệu và tiến hành tổng hợp kết quả thống kê theo các tiêu chí đã chọn.<br />
+Hệ thống hiển thị kết quả thống kê trên màn hình dưới dạng bảng dữ liệu và biểu đồ trực quan, bao gồm số lượng hàng hóa nhập, tổng số phiếu nhập và các thông tin liên quan.<br />
+Kết quả: Hiển thị dữ liệu báo cáo nhập kho và xuất file nếu được yêu cầu.</td>
+</tr>
+<tr>
+<td>UC-10</td><td>TC-10.02</td><td>Xem báo cáo nhập kho</td><td>a. Không có dữ liệu trong kỳ báo cáo</td><td>Quản lý kho đã đăng nhập vào hệ thống.<br />
+(Tại bước 2: a. Không có dữ liệu trong kỳ báo cáo)</td><td>1. Quản lý kho truy cập menu Báo cáo thống kê → Báo cáo nhập kho trên giao diện hệ thống.<br />
+2. Quản lý kho lựa chọn tiêu chí lọc (khoảng thời gian hoặc nhà cung cấp) không có dữ liệu nhập kho phù hợp.<br />
+3. Nhấn nút “Thống kê”.</td><td>Hệ thống truy vấn dữ liệu nhập kho theo các điều kiện đã chọn, không tìm thấy dữ liệu phù hợp nên xác định kết quả thống kê rỗng.<br />
+Giao diện hiển thị:<br />
+- Vị trí: Khu vực hiển thị bảng dữ liệu và biểu đồ thống kê.<br />
+- Cách hiển thị: Bảng dữ liệu không có bản ghi, biểu đồ không hiển thị dữ liệu.<br />
+- Nội dung hiển thị: “Không tìm thấy dữ liệu nhập kho phù hợp với điều kiện tìm kiếm”.<br />
+Hướng xử lý: Quản lý kho thay đổi khoảng thời gian hoặc nhà cung cấp để thực hiện thống kê lại.</td>
+</tr>
+<tr>
+<td>UC-10</td><td>TC-10.03</td><td>Xem báo cáo nhập kho</td><td>Tình huống 2: Chưa chọn khoảng thời gian thống kê</td><td>Quản lý kho đã đăng nhập vào hệ thống.<br />
+(Tại bước 2: Tình huống 2: Chưa chọn khoảng thời gian thống kê)</td><td>1. Quản lý kho truy cập menu Báo cáo thống kê → Báo cáo nhập kho.<br />
+2. Chưa chọn khoảng thời gian bắt đầu hoặc kết thúc.<br />
+3. Quản lý kho nhấn nút “Thống kê”.</td><td>Hệ thống kiểm tra thông tin về khoảng thời gian, xác định điều kiện lọc chưa đầy đủ và không thực hiện truy vấn dữ liệu.<br />
+Giao diện hiển thị:<br />
+- Vị trí: Tại các ô chọn ngày bắt đầu và ngày kết thúc.<br />
+- Cách hiển thị: Ô thông tin còn thiếu được viền đỏ.<br />
+- Nội dung hiển thị: “Vui lòng chọn đầy đủ khoảng thời gian thống kê”.<br />
+Hướng xử lý: Quản lý kho chọn đầy đủ ngày bắt đầu và ngày kết thúc, sau đó nhấn “Thống kê” lại.</td>
+</tr>
+<tr>
+<td>UC-10</td><td>TC-10.04</td><td>Xem báo cáo nhập kho</td><td>Tình huống 3: Khoảng thời gian thống kê không hợp lệ</td><td>Quản lý kho đã đăng nhập vào hệ thống.<br />
+(Tại bước 2: Tình huống 3: Khoảng thời gian thống kê không hợp lệ)</td><td>1. Quản lý kho truy cập menu Báo cáo thống kê → Báo cáo nhập kho.<br />
+2. Chọn ngày bắt đầu lớn hơn ngày kết thúc.<br />
+3. Nhấn nút “Thống kê”.</td><td>Hệ thống kiểm tra ngày bắt đầu và ngày kết thúc, xác định khoảng thời gian không hợp lệ và không thực hiện truy vấn.<br />
+Giao diện hiển thị:<br />
+- Vị trí: Tại khu vực chọn khoảng thời gian thống kê.<br />
+- Cách hiển thị: Các ô ngày được viền đỏ và hiển thị thông báo lỗi.<br />
+- Nội dung hiển thị: “Ngày bắt đầu không được lớn hơn ngày kết thúc”.<br />
+Hướng xử lý: Quản lý kho điều chỉnh lại khoảng thời gian hợp lệ và thực hiện thống kê.</td>
+</tr>
+<tr>
+<td>UC-11</td><td>TC-11.01</td><td>Xem báo cáo tồn kho</td><td>Xem báo cáo tồn kho (Luồng sự kiện chính)</td><td>Quản lý kho đã đăng nhập thành công.</td><td>1. Quản lý kho truy cập menu Báo cáo thống kê → Báo cáo tồn kho trên giao diện hệ thống.<br />
+2. Quản lý kho lựa chọn các tiêu chí lọc dữ liệu theo loại sản phẩm hoặc vị trí lưu trữ trong kho.<br />
+3. Quản lý kho nhấn nút &quot;Xem báo cáo&quot; để yêu cầu hệ thống tổng hợp dữ liệu tồn kho.</td><td>Hệ thống tiếp nhận điều kiện lọc, truy vấn dữ liệu tồn kho từ cơ sở dữ liệu và tổng hợp kết quả thống kê theo các tiêu chí đã chọn.<br />
+Hệ thống hiển thị bảng báo cáo chi tiết danh sách các mặt hàng, mã sản phẩm, tên sản phẩm và số lượng tồn kho hiện tại tương ứng với tiêu chí lọc.<br />
+Kết quả: Hệ thống truy xuất và hiển thị danh sách tồn kho theo bộ lọc.</td>
+</tr>
+<tr>
+<td>UC-11</td><td>TC-11.02</td><td>Xem báo cáo tồn kho</td><td>a. Không chọn tiêu chí lọc</td><td>Quản lý kho đã đăng nhập thành công.<br />
+(Tại bước 2: a. Không chọn tiêu chí lọc)</td><td>1. Quản lý kho truy cập menu Báo cáo thống kê → Báo cáo tồn kho.<br />
+2. Quản lý kho chưa chọn loại sản phẩm hoặc vị trí lưu trữ theo yêu cầu.<br />
+3. Quản lý kho nhấn nút “Xem báo cáo”.</td><td>Hệ thống kiểm tra thông tin tiêu chí lọc, xác định điều kiện lọc chưa đầy đủ và không thực hiện truy vấn dữ liệu.<br />
+Giao diện hiển thị:<br />
+- Vị trí: Tại khu vực lựa chọn loại sản phẩm hoặc vị trí lưu trữ.<br />
+- Cách hiển thị: Trường thông tin chưa được chọn được đánh dấu viền đỏ.<br />
+- Nội dung hiển thị: “Vui lòng chọn tiêu chí lọc để xem báo cáo”.<br />
+Hướng xử lý: Quản lý kho chọn tiêu chí lọc phù hợp và nhấn lại nút “Xem báo cáo”.</td>
+</tr>
+<tr>
+<td>UC-11</td><td>TC-11.03</td><td>Xem báo cáo tồn kho</td><td>Tình huống 2: Không tìm thấy dữ liệu tồn kho phù hợp</td><td>Quản lý kho đã đăng nhập thành công.<br />
+(Tại bước 2: Tình huống 2: Không tìm thấy dữ liệu tồn kho phù hợp)</td><td>1. Quản lý kho truy cập menu Báo cáo thống kê → Báo cáo tồn kho.<br />
+2. Chọn loại sản phẩm hoặc vị trí lưu trữ không có mặt hàng nào phù hợp.<br />
+3. Nhấn nút “Xem báo cáo”.</td><td>Hệ thống truy vấn dữ liệu tồn kho từ cơ sở dữ liệu, không tìm thấy mặt hàng nào phù hợp, xác định kết quả truy vấn không có dữ liệu và không tạo bảng thống kê.<br />
+Giao diện hiển thị:<br />
+- Vị trí: Tại khu vực hiển thị bảng báo cáo tồn kho.<br />
+- Cách hiển thị: Bảng thống kê không có dữ liệu.<br />
+- Nội dung hiển thị: “Không tìm thấy dữ liệu tồn kho phù hợp với điều kiện tìm kiếm”.<br />
+Hướng xử lý: Quản lý kho thay đổi tiêu chí lọc và thực hiện xem báo cáo lại.</td>
+</tr>
+<tr>
+<td>UC-11</td><td>TC-11.04</td><td>Xem báo cáo tồn kho</td><td>Tình huống 3: Không thể truy xuất dữ liệu tồn kho</td><td>Quản lý kho đã đăng nhập thành công.<br />
+(Tại bước 2: Tình huống 3: Không thể truy xuất dữ liệu tồn kho)</td><td>1. Quản lý kho truy cập menu Báo cáo thống kê → Báo cáo tồn kho.<br />
+2. Chọn tiêu chí lọc và nhấn nút “Xem báo cáo” khi xảy ra lỗi kết nối hoặc lỗi truy vấn cơ sở dữ liệu.</td><td>Hệ thống không thể lấy được dữ liệu, dừng quá trình tổng hợp và hiển thị báo cáo, đồng thời ghi nhận lỗi để xử lý.<br />
+Giao diện hiển thị:<br />
+- Vị trí: Tại khu vực hiển thị bảng báo cáo tồn kho.<br />
+- Cách hiển thị: Hệ thống hiển thị thông báo lỗi thay cho bảng thống kê.<br />
+- Nội dung hiển thị: “Không thể tải dữ liệu tồn kho. Vui lòng thử lại sau”.<br />
+Hướng xử lý: Quản lý kho thực hiện lại thao tác “Xem báo cáo” sau khi hệ thống hoạt động bình thường.</td>
+</tr>
+<tr>
+<td>UC-12</td><td>TC-12.01</td><td>Xem báo cáo xuất nhập tồn</td><td>Xem báo cáo xuất nhập tồn (Luồng sự kiện chính)</td><td>Đã có các giao dịch xuất và nhập lưu trữ trên hệ thống.</td><td>1. Quản lý kho truy cập menu Báo cáo thống kê → Báo cáo xuất nhập tồn trên giao diện hệ thống.<br />
+2. Quản lý kho lựa chọn kỳ báo cáo cần xem (Tháng, Quý hoặc Năm).<br />
+3. Quản lý kho nhấn nút &quot;Xem báo cáo&quot; để yêu cầu hệ thống tổng hợp dữ liệu.<br />
+4. Quản lý kho nhấn nút &quot;Tải báo cáo&quot; để yêu cầu hệ thống xuất dữ liệu thành file báo cáo và tải về máy khi cần.</td><td>Hệ thống tiếp nhận kỳ báo cáo, truy vấn dữ liệu nhập kho, xuất kho và tồn kho từ cơ sở dữ liệu, sau đó tiến hành tổng hợp và đối soát số liệu.<br />
+Hệ thống hiển thị bảng báo cáo xuất – nhập – tồn trên màn hình, bao gồm mã hàng hóa, tên hàng hóa, số lượng tồn đầu kỳ, số lượng nhập trong kỳ, số lượng xuất trong kỳ và số lượng tồn cuối kỳ.<br />
+Kết quả: Bảng báo cáo xuất nhập tồn được truy xuất hoàn chỉnh.</td>
+</tr>
+<tr>
+<td>UC-12</td><td>TC-12.02</td><td>Xem báo cáo xuất nhập tồn</td><td>Tình huống 1: Chưa chọn kỳ báo cáo</td><td>Đã có các giao dịch xuất và nhập lưu trữ trên hệ thống.<br />
+(Tình huống 1: Chưa chọn kỳ báo cáo)</td><td>1. Quản lý kho truy cập menu Báo cáo thống kê → Báo cáo xuất nhập tồn.<br />
+2. Quản lý kho chưa lựa chọn Tháng, Quý hoặc Năm.<br />
+3. Quản lý kho nhấn nút “Xem báo cáo”.</td><td>Hệ thống kiểm tra thông tin kỳ báo cáo, xác định điều kiện báo cáo chưa đầy đủ và không thực hiện truy vấn dữ liệu.<br />
+Giao diện hiển thị:<br />
+- Vị trí: Tại khu vực lựa chọn kỳ báo cáo.<br />
+- Cách hiển thị: Trường lựa chọn kỳ báo cáo được đánh dấu viền đỏ.<br />
+- Nội dung hiển thị: “Vui lòng chọn kỳ báo cáo cần xem”.<br />
+Hướng xử lý: Quản lý kho chọn kỳ báo cáo phù hợp và nhấn lại nút “Xem báo cáo”.</td>
+</tr>
+<tr>
+<td>UC-12</td><td>TC-12.03</td><td>Xem báo cáo xuất nhập tồn</td><td>Tình huống 2: Không tìm thấy dữ liệu xuất nhập tồn</td><td>Đã có các giao dịch xuất và nhập lưu trữ trên hệ thống.<br />
+(Tình huống 2: Không tìm thấy dữ liệu xuất nhập tồn)</td><td>1. Quản lý kho truy cập menu Báo cáo thống kê → Báo cáo xuất nhập tồn.<br />
+2. Chọn kỳ báo cáo không có dữ liệu nhập kho, xuất kho và tồn kho phù hợp.<br />
+3. Nhấn nút “Xem báo cáo”.</td><td>Hệ thống truy vấn dữ liệu nhập kho, xuất kho và tồn kho theo kỳ đã chọn, xác định kết quả truy vấn rỗng và không thể tạo bảng đối soát.<br />
+Giao diện hiển thị:<br />
+- Vị trí: Tại khu vực hiển thị bảng báo cáo xuất nhập tồn.<br />
+- Cách hiển thị: Bảng báo cáo không có dữ liệu.<br />
+- Nội dung hiển thị: “Không tìm thấy dữ liệu xuất nhập tồn trong kỳ báo cáo đã chọn”.<br />
+Hướng xử lý: Quản lý kho lựa chọn kỳ báo cáo khác để xem lại.</td>
+</tr>
+<tr>
+<td>UC-12</td><td>TC-12.04</td><td>Xem báo cáo xuất nhập tồn</td><td>Tình huống 3: Không thể truy xuất dữ liệu báo cáo</td><td>Đã có các giao dịch xuất và nhập lưu trữ trên hệ thống.<br />
+(Tình huống 3: Không thể truy xuất dữ liệu báo cáo)</td><td>1. Quản lý kho truy cập menu Báo cáo thống kê → Báo cáo xuất nhập tồn.<br />
+2. Chọn kỳ báo cáo và nhấn nút “Xem báo cáo” khi xảy ra lỗi kết nối hoặc lỗi truy vấn cơ sở dữ liệu.</td><td>Hệ thống không thể tổng hợp dữ liệu xuất nhập tồn, dừng quá trình tạo báo cáo và ghi nhận lỗi phát sinh.<br />
+Giao diện hiển thị:<br />
+- Vị trí: Tại khu vực hiển thị báo cáo.<br />
+- Cách hiển thị: Hệ thống hiển thị thông báo lỗi thay cho bảng báo cáo.<br />
+- Nội dung hiển thị: “Không thể tải dữ liệu báo cáo. Vui lòng thử lại sau”.<br />
+Hướng xử lý: Quản lý kho thực hiện lại thao tác “Xem báo cáo” sau khi hệ thống hoạt động bình thường.</td>
+</tr>
+<tr>
+<td>UC-12</td><td>TC-12.05</td><td>Xem báo cáo xuất nhập tồn</td><td>Tình huống 4: Lỗi khi tải file báo cáo</td><td>Đã có các giao dịch xuất và nhập lưu trữ trên hệ thống.<br />
+(Tình huống 4: Lỗi khi tải file báo cáo)</td><td>1. Quản lý kho thực hiện xem báo cáo xuất nhập tồn.<br />
+2. Quản lý kho nhấn nút “Tải báo cáo” khi quá trình tạo file hoặc tải file xảy ra lỗi.</td><td>Hệ thống tiến hành tạo file báo cáo, xác định thao tác xuất báo cáo không thành công.<br />
+Giao diện hiển thị:<br />
+- Vị trí: Tại khu vực nút “Tải báo cáo”.<br />
+- Cách hiển thị: Hệ thống hiển thị thông báo lỗi.<br />
+- Nội dung hiển thị: “Tải báo cáo thất bại. Vui lòng thử lại”.<br />
+Hướng xử lý: Quản lý kho nhấn lại nút “Tải báo cáo” để thực hiện lại.</td>
+</tr>
+<tr>
+<td>UC-13</td><td>TC-13.01</td><td>Quản lý Nguồn hàng xuất-nhập</td><td>Quản lý Nguồn hàng xuất-nhập (Luồng sự kiện chính)</td><td>Quản lý kho có quyền cập nhật danh mục hệ thống.</td><td>1. Quản lý kho truy cập menu Danh mục → Nguồn hàng xuất – nhập trên giao diện hệ thống.<br />
+2. Hệ thống hiển thị danh sách các nguồn hàng hiện có trong hệ thống.<br />
+3. Quản lý kho nhấn nút &quot;Thêm mới&quot; để bắt đầu tạo nguồn hàng mới.<br />
+4. Quản lý kho nhập các thông tin chi tiết gồm: Mã nguồn hàng, Tên đơn vị, Số điện thoại, Email và Logo vào biểu mẫu.<br />
+5. Quản lý kho nhấn nút &quot;Lưu&quot; để gửi thông tin nguồn hàng mới lên hệ thống.</td><td>Hệ thống kiểm tra tính hợp lệ của các thông tin được nhập, bao gồm các trường bắt buộc, định dạng số điện thoại, email và tính duy nhất của mã nguồn hàng.<br />
+Hệ thống lưu thông tin nguồn hàng mới vào cơ sở dữ liệu, cập nhật nguồn hàng vừa tạo vào danh sách quản lý nguồn hàng xuất – nhập và hiển thị thông báo &quot;Thêm nguồn hàng thành công&quot;.<br />
+Kết quả: Danh mục Nguồn hàng xuất-nhập được thêm mới, sửa hoặc xóa.</td>
+</tr>
+<tr>
+<td>UC-13</td><td>TC-13.02</td><td>Quản lý Nguồn hàng xuất-nhập</td><td>Tình huống 1: Bỏ trống thông tin bắt buộc</td><td>Quản lý kho có quyền cập nhật danh mục hệ thống.<br />
+(Tình huống 1: Bỏ trống thông tin bắt buộc)</td><td>1. Quản lý kho truy cập menu Danh mục → Nguồn hàng xuất – nhập và nhấn nút &quot;Thêm mới&quot;.<br />
+2. Bỏ trống các trường thông tin bắt buộc như Mã nguồn hàng và Tên đơn vị.<br />
+3. Quản lý kho nhấn nút “Lưu”.</td><td>Hệ thống kiểm tra các trường thông tin bắt buộc như Mã nguồn hàng và Tên đơn vị, phát hiện trường bắt buộc chưa được nhập và không cho phép lưu thông tin.<br />
+Giao diện hiển thị:<br />
+- Vị trí: Tại các ô nhập thông tin còn bỏ trống.<br />
+- Cách hiển thị: Ô nhập được đánh dấu viền đỏ.<br />
+- Nội dung hiển thị: “Vui lòng nhập đầy đủ thông tin bắt buộc”.<br />
+Hướng xử lý: Quản lý kho bổ sung thông tin còn thiếu và nhấn lại nút “Lưu”.</td>
+</tr>
+<tr>
+<td>UC-13</td><td>TC-13.03</td><td>Quản lý Nguồn hàng xuất-nhập</td><td>Tình huống 2: Mã nguồn hàng đã tồn tại</td><td>Quản lý kho có quyền cập nhật danh mục hệ thống.<br />
+(Tình huống 2: Mã nguồn hàng đã tồn tại)</td><td>1. Quản lý kho truy cập menu Danh mục → Nguồn hàng xuất – nhập và nhấn nút &quot;Thêm mới&quot;.<br />
+2. Nhập Mã nguồn hàng đã tồn tại trong cơ sở dữ liệu và điền các thông tin khác.<br />
+3. Quản lý kho nhấn nút “Lưu”.</td><td>Hệ thống kiểm tra mã nguồn hàng trong cơ sở dữ liệu, xác định mã bị trùng và không cho phép lưu bản ghi mới.<br />
+Giao diện hiển thị:<br />
+- Vị trí: Tại ô nhập “Mã nguồn hàng”.<br />
+- Cách hiển thị: Ô nhập được đánh dấu viền đỏ.<br />
+- Nội dung hiển thị: “Mã nguồn hàng đã tồn tại. Vui lòng nhập mã khác”.<br />
+Hướng xử lý: Quản lý kho nhập mã nguồn hàng khác và nhấn lại nút “Lưu”.</td>
+</tr>
+<tr>
+<td>UC-13</td><td>TC-13.04</td><td>Quản lý Nguồn hàng xuất-nhập</td><td>Tình huống 3: Số điện thoại hoặc Email không hợp lệ</td><td>Quản lý kho có quyền cập nhật danh mục hệ thống.<br />
+(Tình huống 3: Số điện thoại hoặc Email không hợp lệ)</td><td>1. Quản lý kho truy cập menu Danh mục → Nguồn hàng xuất – nhập và nhấn nút &quot;Thêm mới&quot;.<br />
+2. Nhập Số điện thoại không đúng định dạng hoặc Email không hợp lệ.<br />
+3. Quản lý kho nhấn nút “Lưu”.</td><td>Hệ thống kiểm tra định dạng số điện thoại và Email, từ chối lưu thông tin.<br />
+Giao diện hiển thị:<br />
+- Vị trí: Tại ô nhập “Số điện thoại” hoặc “Email”.<br />
+- Cách hiển thị: Trường thông tin không hợp lệ được đánh dấu viền đỏ.<br />
+- Nội dung hiển thị:<br />
+“Số điện thoại không đúng định dạng”.<br />
+“Email không đúng định dạng”.<br />
+Hướng xử lý: Quản lý kho kiểm tra và nhập lại thông tin chính xác.</td>
+</tr>
+<tr>
+<td>UC-13</td><td>TC-13.05</td><td>Quản lý Nguồn hàng xuất-nhập</td><td>Tình huống 4: Xóa nguồn hàng đang được sử dụng</td><td>Quản lý kho có quyền cập nhật danh mục hệ thống.<br />
+(Tình huống 4: Xóa nguồn hàng đang được sử dụng)</td><td>1. Quản lý kho truy cập menu Danh mục → Nguồn hàng xuất – nhập.<br />
+2. Quản lý kho chọn xóa một nguồn hàng đã được sử dụng trong các chứng từ (phiếu nhập kho hoặc phiếu xuất kho).</td><td>Hệ thống kiểm tra nguồn hàng đó có đang được liên kết với các phiếu nhập kho hoặc phiếu xuất kho hay không. Nguồn hàng đã được sử dụng trong các chứng từ, hệ thống không cho phép xóa để đảm bảo tính toàn vẹn dữ liệu.<br />
+Giao diện hiển thị:<br />
+- Vị trí: Tại màn hình danh sách nguồn hàng.<br />
+- Cách hiển thị: Hệ thống hiển thị hộp thoại thông báo khi Quản lý kho thực hiện thao tác xóa.<br />
+- Nội dung hiển thị: “Không thể xóa nguồn hàng đang được sử dụng trong chứng từ”.<br />
+Hướng xử lý: Quản lý kho có thể giữ lại nguồn hàng hoặc chuyển sang trạng thái ngừng hoạt động nếu phần mềm hỗ trợ.</td>
+</tr>
+<tr>
+<td>UC-14</td><td>TC-14.01</td><td>Quản lý Danh mục hàng hóa</td><td>Quản lý Danh mục hàng hóa (Luồng sự kiện chính)</td><td>Quản lý kho đã đăng nhập vào hệ thống.</td><td>1. Quản lý kho truy cập menu Danh mục → Danh mục hàng hóa trên giao diện hệ thống.<br />
+2. Hệ thống hiển thị danh sách các sản phẩm hiện có trong danh mục hàng hóa.<br />
+3. Quản lý kho nhấn nút &quot;Thêm mới&quot; để bắt đầu tạo sản phẩm mới.<br />
+4. Hệ thống hiển thị biểu mẫu nhập thông tin sản phẩm.<br />
+5. Quản lý kho nhập các thông tin gồm: Tên sản phẩm, Loại hàng, Đơn vị tính và Mã vạch vào biểu mẫu.<br />
+6. Quản lý kho nhấn nút &quot;Lưu&quot; để gửi thông tin sản phẩm mới lên hệ thống.</td><td>Hệ thống kiểm tra tính hợp lệ của thông tin sản phẩm, bao gồm các trường bắt buộc và tính duy nhất của mã vạch.<br />
+Hệ thống lưu thông tin sản phẩm mới vào cơ sở dữ liệu, cập nhật sản phẩm vừa tạo vào danh sách danh mục hàng hóa và hiển thị thông báo &quot;Thêm sản phẩm thành công&quot;.<br />
+Kết quả: Danh mục hàng hóa được cập nhật thông tin thành công.</td>
+</tr>
+<tr>
+<td>UC-14</td><td>TC-14.02</td><td>Quản lý Danh mục hàng hóa</td><td>Tình huống 1: Bỏ trống thông tin sản phẩm</td><td>Quản lý kho đã đăng nhập vào hệ thống.<br />
+(Tại bước 3: Tình huống 1: Bỏ trống thông tin sản phẩm)</td><td>1. Quản lý kho truy cập menu Danh mục → Danh mục hàng hóa và nhấn nút &quot;Thêm mới&quot;.<br />
+2. Bỏ trống các trường thông tin bắt buộc như Tên sản phẩm, Loại hàng hoặc Đơn vị tính.<br />
+3. Quản lý kho nhấn nút “Lưu”.</td><td>Hệ thống kiểm tra các trường thông tin bắt buộc. Phát hiện thông tin như Tên sản phẩm, Loại hàng hoặc Đơn vị tính chưa được nhập, hệ thống không cho phép lưu dữ liệu.<br />
+Giao diện hiển thị:<br />
+- Vị trí: Tại các ô nhập thông tin còn bỏ trống.<br />
+- Cách hiển thị: Ô nhập được đánh dấu viền đỏ.<br />
+- Nội dung: “Vui lòng nhập đầy đủ thông tin sản phẩm”.<br />
+Hướng xử lý: Quản lý kho bổ sung thông tin còn thiếu và nhấn lại nút “Lưu”.</td>
+</tr>
+<tr>
+<td>UC-14</td><td>TC-14.03</td><td>Quản lý Danh mục hàng hóa</td><td>Tình huống 2: Mã vạch sản phẩm đã tồn tại</td><td>Quản lý kho đã đăng nhập vào hệ thống.<br />
+(Tại bước 3: Tình huống 2: Mã vạch sản phẩm đã tồn tại)</td><td>1. Quản lý kho truy cập menu Danh mục → Danh mục hàng hóa và nhấn nút &quot;Thêm mới&quot;.<br />
+2. Nhập Mã vạch đã được sử dụng cho một sản phẩm khác trong cơ sở dữ liệu.<br />
+3. Quản lý kho nhấn nút “Lưu”.</td><td>Hệ thống kiểm tra mã vạch trong cơ sở dữ liệu, phát hiện mã vạch đã được sử dụng cho một sản phẩm khác và không cho phép lưu sản phẩm mới.<br />
+Giao diện hiển thị:<br />
+- Vị trí: Tại ô nhập “Mã vạch”.<br />
+- Cách hiển thị: Ô nhập được đánh dấu viền đỏ.<br />
+- Nội dung: “Mã vạch sản phẩm đã tồn tại. Vui lòng kiểm tra lại”.<br />
+Hướng xử lý: Quản lý kho kiểm tra mã vạch và nhập lại thông tin chính xác.</td>
+</tr>
+<tr>
+<td>UC-14</td><td>TC-14.04</td><td>Quản lý Danh mục hàng hóa</td><td>Tình huống 3: Không tìm thấy sản phẩm cần chỉnh sửa</td><td>Quản lý kho đã đăng nhập vào hệ thống.<br />
+(Tại bước 3: Tình huống 3: Không tìm thấy sản phẩm cần chỉnh sửa)</td><td>1. Quản lý kho truy cập menu Danh mục → Danh mục hàng hóa.<br />
+2. Quản lý kho chọn chỉnh sửa một sản phẩm không còn tồn tại hoặc đã bị xóa bởi người dùng khác.</td><td>Hệ thống kiểm tra thông tin sản phẩm trong cơ sở dữ liệu, phát hiện sản phẩm không còn tồn tại hoặc đã bị xóa bởi người dùng khác và không cho phép tiếp tục chỉnh sửa.<br />
+Giao diện hiển thị:<br />
+- Vị trí: Tại màn hình danh sách sản phẩm.<br />
+- Cách hiển thị: Hiển thị thông báo lỗi.<br />
+- Nội dung: “Sản phẩm không tồn tại hoặc đã bị xóa”.<br />
+Hướng xử lý: Quản lý kho tải lại danh sách và chọn sản phẩm khác.</td>
+</tr>
+<tr>
+<td>UC-14</td><td>TC-14.05</td><td>Quản lý Danh mục hàng hóa</td><td>Tình huống 4: Xóa sản phẩm đang được sử dụng</td><td>Quản lý kho đã đăng nhập vào hệ thống.<br />
+(Tại bước 3: Tình huống 4: Xóa sản phẩm đang được sử dụng)</td><td>1. Quản lý kho truy cập menu Danh mục → Danh mục hàng hóa.<br />
+2. Quản lý kho thực hiện thao tác xóa một sản phẩm đã phát sinh giao dịch (đang được sử dụng trong các phiếu nhập kho, phiếu xuất kho).</td><td>Hệ thống kiểm tra sản phẩm có đang được sử dụng trong các phiếu nhập kho, phiếu xuất kho hay không. Sản phẩm đã phát sinh giao dịch, hệ thống không cho phép xóa để đảm bảo tính toàn vẹn dữ liệu.<br />
+Giao diện hiển thị:<br />
+- Vị trí: Tại màn hình danh sách sản phẩm.<br />
+- Cách hiển thị: Hiển thị thông báo khi thực hiện thao tác xóa.<br />
+- Nội dung: “Không thể xóa sản phẩm đang được sử dụng trong chứng từ”.<br />
+Hướng xử lý: Quản lý kho giữ lại sản phẩm hoặc chuyển sang trạng thái ngừng kinh doanh nếu hệ thống hỗ trợ.</td>
+</tr>
+<tr>
+<td>UC-15</td><td>TC-15.01</td><td>Quản lý danh mục Hợp đồng</td><td>Quản lý danh mục Hợp đồng (Luồng sự kiện chính)</td><td>Đã đăng nhập bằng tài khoản Quản lý kho.</td><td>1. Quản lý kho truy cập menu Danh mục → Hợp đồng.<br />
+2. Hệ thống hiển thị danh sách các hợp đồng hiện có.<br />
+3. Quản lý kho nhấn nút “Thêm hợp đồng mới”.<br />
+4. Hệ thống hiển thị biểu mẫu nhập thông tin hợp đồng.<br />
+5. Quản lý kho nhập các thông tin gồm: Số hợp đồng, Tên đối tác, Ngày ký, Thời hạn và Danh mục hàng cam kết.<br />
+6. Quản lý kho nhấn nút “Lưu”.</td><td>Hệ thống kiểm tra tính hợp lệ của thông tin hợp đồng.<br />
+Hệ thống lưu hợp đồng mới vào cơ sở dữ liệu và cập nhật danh sách hợp đồng.<br />
+Hệ thống hiển thị thông báo “Thêm hợp đồng thành công”.<br />
+Kết quả: Thông tin hợp đồng được cập nhật thành công.</td>
+</tr>
+<tr>
+<td>UC-15</td><td>TC-15.02</td><td>Quản lý danh mục Hợp đồng</td><td>Tình huống 1: Bỏ trống thông tin hợp đồng</td><td>Đã đăng nhập bằng tài khoản Quản lý kho.<br />
+(Tại bước 3: Tình huống 1: Bỏ trống thông tin hợp đồng)</td><td>1. Quản lý kho truy cập menu Danh mục → Hợp đồng và nhấn nút “Thêm hợp đồng mới”.<br />
+2. Bỏ trống Số hợp đồng, Tên đối tác hoặc Ngày ký.<br />
+3. Quản lý kho nhấn nút “Lưu”.</td><td>Hệ thống kiểm tra các trường thông tin bắt buộc.Phát hiện Số hợp đồng, Tên đối tác hoặc Ngày ký chưa được nhập, hệ thống không cho phép lưu hợp đồng.<br />
+Giao diện hiển thị:<br />
+- Vị trí: Tại các ô nhập thông tin còn bỏ trống.<br />
+- Cách hiển thị: Ô nhập được đánh dấu viền đỏ.<br />
+- Nội dung: “Vui lòng nhập đầy đủ thông tin hợp đồng”.<br />
+Hướng xử lý: Quản lý kho bổ sung thông tin còn thiếu và nhấn lại nút “Lưu”.</td>
+</tr>
+<tr>
+<td>UC-15</td><td>TC-15.03</td><td>Quản lý danh mục Hợp đồng</td><td>Tình huống 2: Số hợp đồng đã tồn tại</td><td>Đã đăng nhập bằng tài khoản Quản lý kho.<br />
+(Tại bước 3: Tình huống 2: Số hợp đồng đã tồn tại)</td><td>1. Quản lý kho truy cập menu Danh mục → Hợp đồng và nhấn nút “Thêm hợp đồng mới”.<br />
+2. Nhập Số hợp đồng đã tồn tại trong cơ sở dữ liệu.<br />
+3. Quản lý kho nhấn nút “Lưu”.</td><td>Hệ thống kiểm tra số hợp đồng trong cơ sở dữ liệu.  Số hợp đồng đã tồn tại, hệ thống không cho phép lưu hợp đồng mới.<br />
+Giao diện hiển thị:<br />
+- Vị trí: Tại ô nhập “Số hợp đồng”.<br />
+- Cách hiển thị: Ô nhập được đánh dấu viền đỏ.<br />
+- Nội dung: “Số hợp đồng đã tồn tại. Vui lòng kiểm tra lại”.<br />
+Hướng xử lý: Quản lý kho kiểm tra và nhập số hợp đồng chính xác.</td>
+</tr>
+<tr>
+<td>UC-15</td><td>TC-15.04</td><td>Quản lý danh mục Hợp đồng</td><td>Tình huống 3: Ngày ký hoặc thời hạn hợp đồng không hợp lệ</td><td>Đã đăng nhập bằng tài khoản Quản lý kho.<br />
+(Tại bước 3: Tình huống 3: Ngày ký hoặc thời hạn hợp đồng không hợp lệ)</td><td>1. Quản lý kho truy cập menu Danh mục → Hợp đồng và nhấn nút “Thêm hợp đồng mới”.<br />
+2. Nhập ngày kết thúc hợp đồng trước ngày ký.<br />
+3. Quản lý kho nhấn nút “Lưu”.</td><td>Hệ thống kiểm tra ngày ký và thời hạn hợp đồng.  Ngày kết thúc hợp đồng trước ngày ký, hệ thống xác định thời hạn không hợp lệ và từ chối lưu.<br />
+Giao diện hiển thị:<br />
+- Vị trí: Tại khu vực nhập “Ngày ký” và “Thời hạn”.<br />
+- Cách hiển thị: Trường thông tin không hợp lệ được đánh dấu viền đỏ.<br />
+- Nội dung: “Thời hạn hợp đồng không hợp lệ. Ngày kết thúc phải sau ngày ký”.<br />
+Hướng xử lý: Quản lý kho kiểm tra và điều chỉnh lại thời hạn hợp đồng.</td>
+</tr>
+<tr>
+<td>UC-15</td><td>TC-15.05</td><td>Quản lý danh mục Hợp đồng</td><td>Tình huống 4: Chưa chọn danh mục hàng cam kết</td><td>Đã đăng nhập bằng tài khoản Quản lý kho.<br />
+(Tại bước 3: Tình huống 4: Chưa chọn danh mục hàng cam kết)</td><td>1. Quản lý kho truy cập menu Danh mục → Hợp đồng và nhấn nút “Thêm hợp đồng mới”.<br />
+2. Chưa chọn sản phẩm nào trong danh mục hàng hóa cam kết theo yêu cầu bắt buộc.<br />
+3. Quản lý kho nhấn nút “Lưu”.</td><td>Hệ thống kiểm tra danh mục hàng hóa cam kết trong hợp đồng. Chưa chọn sản phẩm nào theo yêu cầu bắt buộc, hệ thống không cho phép lưu hợp đồng.<br />
+Giao diện hiển thị:<br />
+- Vị trí: Tại khu vực “Danh mục hàng cam kết”.<br />
+- Cách hiển thị: Khu vực chọn sản phẩm được đánh dấu viền đỏ.<br />
+- Nội dung: “Vui lòng chọn danh mục hàng hóa cam kết”.<br />
+Hướng xử lý: Quản lý kho chọn sản phẩm phù hợp và nhấn lại nút “Lưu”.</td>
+</tr>
+<tr>
+<td>UC-16</td><td>TC-16.01</td><td>Quản lý sơ đồ vị trí kho</td><td>Quản lý sơ đồ vị trí kho (Luồng sự kiện chính)</td><td>Kho đã có phương án quy hoạch kệ vật lý.</td><td>1. Quản lý kho truy cập chức năng Quản lý sơ đồ vị trí kho trên giao diện hệ thống.<br />
+2. Hệ thống hiển thị sơ đồ kho hiện tại và danh sách các dãy, kệ, ô lưu trữ.<br />
+3. Quản lý kho thực hiện khởi tạo mới hoặc chỉnh sửa thông tin các dãy, kệ và ô lưu trữ theo thực tế.<br />
+4. Quản lý kho nhấn nút Cập nhật sơ đồ.</td><td>Hệ thống kiểm tra tính hợp lệ của thông tin sơ đồ kho.<br />
+Hệ thống lưu thông tin định vị các dãy, kệ và ô lưu trữ vào cơ sở dữ liệu.<br />
+Hệ thống cập nhật sơ đồ kho mới và hiển thị thông báo “Cập nhật sơ đồ kho thành công”.<br />
+Kết quả: Cấu trúc dãy-kệ-ô lưu trữ được số hóa trên hệ thống.</td>
+</tr>
+<tr>
+<td>UC-16</td><td>TC-16.02</td><td>Quản lý sơ đồ vị trí kho</td><td>1. Bỏ trống thông tin vị trí kho</td><td>Kho đã có phương án quy hoạch kệ vật lý.<br />
+(1. Bỏ trống thông tin vị trí kho)</td><td>1. Quản lý kho truy cập chức năng Quản lý sơ đồ vị trí kho.<br />
+2. Còn thiếu thông tin dãy, kệ hoặc ô lưu trữ.<br />
+3. Quản lý kho nhấn Cập nhật sơ đồ.</td><td>Hệ thống kiểm tra các thông tin bắt buộc. Do còn thiếu thông tin dãy, kệ hoặc ô lưu trữ, hệ thống không cho phép cập nhật.<br />
+Hệ thống hiển thị thông báo: “Vui lòng nhập đầy đủ thông tin vị trí kho”.<br />
+(Quản lý kho bổ sung thông tin còn thiếu và thực hiện cập nhật lại.)</td>
+</tr>
+<tr>
+<td>UC-16</td><td>TC-16.03</td><td>Quản lý sơ đồ vị trí kho</td><td>2. Trùng mã vị trí kho</td><td>Kho đã có phương án quy hoạch kệ vật lý.<br />
+(2. Trùng mã vị trí kho)</td><td>1. Quản lý kho truy cập chức năng Quản lý sơ đồ vị trí kho.<br />
+2. Nhập mã định danh của dãy, kệ hoặc ô lưu trữ đã tồn tại và bị trùng với vị trí khác.<br />
+3. Nhấn Cập nhật sơ đồ.</td><td>Hệ thống kiểm tra mã định danh của dãy, kệ và ô lưu trữ trong cơ sở dữ liệu. Do mã vị trí đã tồn tại và bị trùng với vị trí khác, hệ thống không cho phép cập nhật.<br />
+Hệ thống hiển thị thông báo: “Mã vị trí kho đã tồn tại. Vui lòng kiểm tra lại”.<br />
+(Quản lý kho thay đổi mã vị trí và cập nhật lại.)</td>
+</tr>
+<tr>
+<td>UC-16</td><td>TC-16.04</td><td>Quản lý sơ đồ vị trí kho</td><td>3. Thông tin sơ đồ kho không hợp lệ</td><td>Kho đã có phương án quy hoạch kệ vật lý.<br />
+(3. Thông tin sơ đồ kho không hợp lệ)</td><td>1. Quản lý kho truy cập chức năng Quản lý sơ đồ vị trí kho.<br />
+2. Nhập thông tin vị trí không phù hợp với cấu trúc sơ đồ kho.<br />
+3. Nhấn Cập nhật sơ đồ.</td><td>Thông tin vị trí không phù hợp với cấu trúc sơ đồ kho, hệ thống từ chối cập nhật.<br />
+Hệ thống hiển thị thông báo: “Thông tin sơ đồ kho không hợp lệ. Vui lòng kiểm tra lại”.<br />
+(Quản lý kho điều chỉnh thông tin và thực hiện cập nhật lại.)</td>
+</tr>
+<tr>
+<td>UC-17</td><td>TC-17.01</td><td>Quản lý tài khoản người dùng</td><td>Quản lý tài khoản người dùng (Luồng sự kiện chính)</td><td>Đã đăng nhập bằng tài khoản Administrator.</td><td>1. Người quản trị truy cập chức năng Quản lý tài khoản người dùng trên giao diện hệ thống.<br />
+2. Hệ thống hiển thị danh sách các tài khoản người dùng hiện có.<br />
+3. Người quản trị chọn thao tác Thêm mới, Chỉnh sửa hoặc Phân quyền tài khoản.<br />
+4. Hệ thống hiển thị biểu mẫu thông tin tài khoản tương ứng với thao tác đã chọn.<br />
+5. Người quản trị nhập hoặc chỉnh sửa các thông tin: Tên đăng nhập, Mật khẩu, Họ tên và Vai trò của tài khoản.<br />
+6. Người quản trị nhấn nút Lưu thay đổi.</td><td>Hệ thống kiểm tra tính hợp lệ của thông tin tài khoản.<br />
+Hệ thống lưu thông tin tài khoản vào cơ sở dữ liệu và cập nhật quyền truy cập phần mềm theo vai trò được gán.<br />
+Hệ thống hiển thị thông báo “Cập nhật tài khoản thành công”.<br />
+Kết quả: Tài khoản người dùng được tạo mới hoặc phân quyền thành công.</td>
+</tr>
+<tr>
+<td>UC-17</td><td>TC-17.02</td><td>Quản lý tài khoản người dùng</td><td>1. Bỏ trống thông tin bắt buộc</td><td>Đã đăng nhập bằng tài khoản Administrator.<br />
+(Tại bước 3: 1. Bỏ trống thông tin bắt buộc)</td><td>1. Người quản trị truy cập chức năng Quản lý tài khoản người dùng và chọn Thêm mới/Chỉnh sửa.<br />
+2. Chưa nhập/chọn Tên đăng nhập, Họ tên hoặc Vai trò.<br />
+3. Người quản trị nhấn Lưu thay đổi.</td><td>Hệ thống kiểm tra các trường thông tin bắt buộc. Tên đăng nhập, Họ tên hoặc Vai trò chưa được nhập/chọn, hệ thống không cho phép lưu.<br />
+Hệ thống hiển thị thông báo: “Vui lòng nhập đầy đủ thông tin tài khoản”.<br />
+(Người quản trị bổ sung thông tin còn thiếu và lưu lại.)</td>
+</tr>
+<tr>
+<td>UC-17</td><td>TC-17.03</td><td>Quản lý tài khoản người dùng</td><td>2. Tên đăng nhập đã tồn tại</td><td>Đã đăng nhập bằng tài khoản Administrator.<br />
+(Tại bước 3: 2. Tên đăng nhập đã tồn tại)</td><td>1. Người quản trị truy cập chức năng Quản lý tài khoản người dùng và chọn Thêm mới/Chỉnh sửa.<br />
+2. Nhập Tên đăng nhập đã được sử dụng bởi tài khoản khác.<br />
+3. Nhấn Lưu thay đổi.</td><td>Hệ thống kiểm tra Tên đăng nhập trong cơ sở dữ liệu.  Tên đăng nhập đã được sử dụng bởi tài khoản khác, hệ thống không cho phép lưu.<br />
+Hệ thống hiển thị thông báo: “Tên đăng nhập đã tồn tại. Vui lòng chọn tên đăng nhập khác”.<br />
+(Người quản trị thay đổi Tên đăng nhập và lưu lại.)</td>
+</tr>
+<tr>
+<td>UC-17</td><td>TC-17.04</td><td>Quản lý tài khoản người dùng</td><td>3. Chưa chọn vai trò cho tài khoản</td><td>Đã đăng nhập bằng tài khoản Administrator.<br />
+(Tại bước 3: 3. Chưa chọn vai trò cho tài khoản)</td><td>1. Người quản trị truy cập chức năng Quản lý tài khoản người dùng và chọn Thêm mới/Chỉnh sửa/Phân quyền.<br />
+2. Chưa chọn vai trò cho tài khoản.<br />
+3. Người quản trị nhấn Lưu thay đổi.</td><td>Hệ thống kiểm tra thông tin Vai trò. Nếu chưa chọn vai trò, hệ thống không cho phép lưu và cập nhật quyền truy cập.<br />
+Hệ thống hiển thị thông báo: “Vui lòng chọn vai trò cho tài khoản”.<br />
+(Người quản trị chọn vai trò phù hợp và lưu lại.)</td>
+</tr>
+<tr>
+<td>UC-17</td><td>TC-17.05</td><td>Quản lý tài khoản người dùng</td><td>4. Không tìm thấy tài khoản cần chỉnh sửa</td><td>Đã đăng nhập bằng tài khoản Administrator.<br />
+(Tại bước 3: 4. Không tìm thấy tài khoản cần chỉnh sửa)</td><td>1. Người quản trị truy cập chức năng Quản lý tài khoản người dùng.<br />
+2. Người quản trị chọn chỉnh sửa tài khoản không còn tồn tại trong cơ sở dữ liệu.</td><td>Hệ thống kiểm tra tài khoản được chọn. Tài khoản không còn tồn tại trong cơ sở dữ liệu, hệ thống không hiển thị biểu mẫu chỉnh sửa.<br />
+Hệ thống thông báo: “Tài khoản không tồn tại hoặc đã bị xóa”.<br />
+(Người quản trị tải lại danh sách và chọn tài khoản khác.)</td>
+</tr>
+<tr>
+<td>UC-18</td><td>TC-18.01</td><td>Quản lý danh sách chi nhánh-kho</td><td>Quản lý danh sách chi nhánh-kho (Luồng sự kiện chính)</td><td>Admin đã đăng nhập hệ thống.</td><td>1. Người quản trị truy cập chức năng Quản lý danh sách chi nhánh – kho trên giao diện hệ thống.<br />
+2. Hệ thống hiển thị danh sách các chi nhánh – kho hiện có.<br />
+3. Người quản trị nhấn nút Thêm chi nhánh mới.<br />
+4. Hệ thống hiển thị biểu mẫu nhập thông tin chi nhánh – kho.<br />
+5. Người quản trị nhập các thông tin: Tên kho/chi nhánh, Địa chỉ và Số điện thoại liên hệ.<br />
+6. Người quản trị nhấn nút Lưu.</td><td>Hệ thống kiểm tra tính hợp lệ của thông tin vừa nhập.<br />
+Hệ thống lưu thông tin chi nhánh – kho mới vào cơ sở dữ liệu và cập nhật danh sách.<br />
+Hệ thống hiển thị thông báo “Thêm chi nhánh – kho thành công”.<br />
+Kết quả: Danh sách chi nhánh-kho hàng được cập nhật thành công.</td>
+</tr>
+<tr>
+<td>UC-18</td><td>TC-18.02</td><td>Quản lý danh sách chi nhánh-kho</td><td>1. Bỏ trống thông tin bắt buộc</td><td>Admin đã đăng nhập hệ thống.<br />
+(Tại bước 2: 1. Bỏ trống thông tin bắt buộc)</td><td>1. Người quản trị truy cập chức năng Quản lý danh sách chi nhánh – kho và nhấn nút Thêm chi nhánh mới.<br />
+2. Chưa nhập Tên kho/chi nhánh hoặc Địa chỉ.<br />
+3. Người quản trị nhấn Lưu.</td><td>Hệ thống kiểm tra các trường thông tin bắt buộc.  Tên kho/chi nhánh hoặc Địa chỉ chưa được nhập, hệ thống không cho phép lưu.<br />
+Hệ thống hiển thị thông báo: “Vui lòng nhập đầy đủ thông tin chi nhánh – kho”.<br />
+(Người quản trị bổ sung thông tin còn thiếu và nhấn Lưu lại.)</td>
+</tr>
+<tr>
+<td>UC-18</td><td>TC-18.03</td><td>Quản lý danh sách chi nhánh-kho</td><td>2. Tên kho/chi nhánh đã tồn tại</td><td>Admin đã đăng nhập hệ thống.<br />
+(Tại bước 2: 2. Tên kho/chi nhánh đã tồn tại)</td><td>1. Người quản trị truy cập chức năng Quản lý danh sách chi nhánh – kho và nhấn nút Thêm chi nhánh mới.<br />
+2. Nhập tên kho/chi nhánh đã được sử dụng cho một chi nhánh – kho khác.<br />
+3. Nhấn nút Lưu.</td><td>Hệ thống kiểm tra tên kho/chi nhánh trong cơ sở dữ liệu. Tên đã được sử dụng cho một chi nhánh – kho khác, hệ thống không cho phép lưu.<br />
+Hệ thống hiển thị thông báo: “Tên kho/chi nhánh đã tồn tại. Vui lòng kiểm tra lại”.<br />
+(Người quản trị nhập tên khác và lưu lại.)</td>
+</tr>
+<tr>
+<td>UC-18</td><td>TC-18.04</td><td>Quản lý danh sách chi nhánh-kho</td><td>3. Số điện thoại không hợp lệ</td><td>Admin đã đăng nhập hệ thống.<br />
+(Tại bước 2: 3. Số điện thoại không hợp lệ)</td><td>1. Người quản trị truy cập chức năng Quản lý danh sách chi nhánh – kho và nhấn nút Thêm chi nhánh mới.<br />
+2. Nhập số điện thoại không đúng định dạng.<br />
+3. Nhấn nút Lưu.</td><td>Hệ thống kiểm tra định dạng số điện thoại được nhập.  Số điện thoại không đúng định dạng, hệ thống không cho phép lưu.<br />
+Hệ thống hiển thị thông báo: “Số điện thoại không hợp lệ. Vui lòng kiểm tra lại”.<br />
+(Người quản trị nhập lại số điện thoại hợp lệ.)</td>
+</tr>
+<tr>
+<td>UC-19</td><td>TC-19.01</td><td>Theo dõi nhật ký hoạt động</td><td>Theo dõi nhật ký hoạt động (Luồng sự kiện chính)</td><td>Admin đã đăng nhập vào hệ thống.</td><td>1. Người quản trị truy cập chức năng Theo dõi nhật ký hoạt động trên giao diện hệ thống.<br />
+2. Hệ thống hiển thị giao diện tra cứu nhật ký hoạt động.<br />
+3. Người quản trị lựa chọn các tiêu chí lọc gồm: Người dùng, Khoảng thời gian và Loại thao tác (Thêm/Sửa/Xóa).<br />
+4. Người quản trị nhấn nút Tìm kiếm.</td><td>Hệ thống tiếp nhận các tiêu chí lọc và truy xuất dữ liệu từ lịch sử hoạt động trong cơ sở dữ liệu.<br />
+Hệ thống hiển thị danh sách chi tiết nhật ký hoạt động của người dùng theo điều kiện tìm kiếm, bao gồm thông tin người thực hiện, thời gian và loại thao tác.<br />
+Kết quả: Hiển thị lịch sử thao tác dữ liệu chi tiết của người dùng.</td>
+</tr>
+<tr>
+<td>UC-19</td><td>TC-19.02</td><td>Theo dõi nhật ký hoạt động</td><td>1. Không tìm thấy nhật ký phù hợp</td><td>Admin đã đăng nhập vào hệ thống.<br />
+(1. Không tìm thấy nhật ký phù hợp)</td><td>1. Người quản trị truy cập chức năng Theo dõi nhật ký hoạt động.<br />
+2. Chọn các tiêu chí lọc không có nhật ký nào phù hợp.<br />
+3. Nhấn nút Tìm kiếm.</td><td>Sau khi truy xuất dữ liệu, không có nhật ký nào phù hợp với các tiêu chí lọc đã chọn, hệ thống hiển thị danh sách trống.<br />
+Hệ thống thông báo: “Không tìm thấy nhật ký hoạt động phù hợp với điều kiện tìm kiếm”.<br />
+(Người quản trị có thể thay đổi tiêu chí lọc và thực hiện tìm kiếm lại.)</td>
+</tr>
+<tr>
+<td>UC-19</td><td>TC-19.03</td><td>Theo dõi nhật ký hoạt động</td><td>2. Khoảng thời gian không hợp lệ</td><td>Admin đã đăng nhập vào hệ thống.<br />
+(2. Khoảng thời gian không hợp lệ)</td><td>1. Người quản trị truy cập chức năng Theo dõi nhật ký hoạt động.<br />
+2. Chọn ngày bắt đầu lớn hơn ngày kết thúc.<br />
+3. Người quản trị nhấn Tìm kiếm.</td><td>Hệ thống kiểm tra khoảng thời gian được chọn.Ngày bắt đầu lớn hơn ngày kết thúc, hệ thống không thực hiện truy vấn.<br />
+Hệ thống hiển thị thông báo: “Khoảng thời gian không hợp lệ. Vui lòng kiểm tra lại”.<br />
+(Người quản trị điều chỉnh khoảng thời gian và tìm kiếm lại.)</td>
+</tr>
+<tr>
+<td>UC-19</td><td>TC-19.04</td><td>Theo dõi nhật ký hoạt động</td><td>3. Không thể truy xuất dữ liệu nhật ký</td><td>Admin đã đăng nhập vào hệ thống.<br />
+(3. Không thể truy xuất dữ liệu nhật ký)</td><td>1. Người quản trị truy cập chức năng Theo dõi nhật ký hoạt động.<br />
+2. Chọn tiêu chí lọc và nhấn Tìm kiếm khi xảy ra lỗi kết nối hoặc truy vấn cơ sở dữ liệu.</td><td>Trong quá trình tìm kiếm, xảy ra lỗi kết nối hoặc truy vấn cơ sở dữ liệu, hệ thống không thể tải danh sách nhật ký.<br />
+Hệ thống hiển thị thông báo: “Không thể tải nhật ký hoạt động. Vui lòng thử lại sau”.<br />
+(Người quản trị có thể thực hiện tìm kiếm lại khi hệ thống hoạt động bình thường.)</td>
+</tr>
+</table></body></html>
