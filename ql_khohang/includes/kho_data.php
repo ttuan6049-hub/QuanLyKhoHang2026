@@ -529,6 +529,7 @@ function layDuLieuMenu(PDO $pdo): array
                 SELECT h.MaHang AS `Mã hàng`,
                        h.TenHang AS `Tên hàng`,
                        h.MaVach AS `Mã vạch`,
+                       (SELECT DATE(MAX(n.ThoiGian)) FROM nhatkyhoatdong n WHERE n.DoiTuong='HangHoa' AND n.HanhDong='Thêm sản phẩm' AND LOCATE(CONCAT('Thêm sản phẩm ',h.MaHang,' - '),n.NoiDung)=1) AS `Ngày tạo`,
                        h.LoaiSanPham AS `Loại sản phẩm`,
                        COALESCE(d.TenDVT, '-') AS `Đơn vị tính`
                 FROM hanghoa h

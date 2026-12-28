@@ -80,7 +80,7 @@ $laAdmin = ($vaiTro === 'QuanTri');
         </details>
 
         <details open>
-            <summary>📑 Danh mục</summary>
+            <summary>Danh mục</summary>
             <div class="sub">
                 <a href="index.php#nguon-hang" data-view="nguon-hang">Nguồn hàng xuất/nhập</a>
                 <a href="index.php#hang-hoa" data-view="hang-hoa">Danh mục hàng hóa</a>
@@ -101,6 +101,5 @@ $laAdmin = ($vaiTro === 'QuanTri');
         </details>
         <?php endif; ?>
 
-        <a href="index.php#tai-lieu" data-view="tai-lieu">Tải tài liệu hệ thống</a>
     </nav>
 </aside>
