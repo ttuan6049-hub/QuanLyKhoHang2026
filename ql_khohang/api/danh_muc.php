@@ -6,6 +6,19 @@ require_once __DIR__ . '/../includes/kho_data.php';
 requireLoginApi();
 header('Content-Type: application/json; charset=utf-8');
 
+if ($_SERVER['REQUEST_METHOD']==='GET' && isset($_GET['photo'])) {
+    if(!canApprove()){http_response_code(403);exit;}
+    header('Cache-Control: private, no-store');
+    header('X-Content-Type-Options: nosniff');
+    if($pdo->query("SHOW TABLES LIKE 'anhhanghoa'")->fetchColumn()){
+        $stmt=$pdo->prepare("SELECT Anh FROM anhhanghoa WHERE MaHang=?");
+        $stmt->execute([(string)$_GET['photo']]);
+        $image=$stmt->fetchColumn();
+        if($image!==false){header('Content-Type: image/jpeg');echo $image;exit;}
+    }
+    http_response_code(204);exit;
+}
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     echo json_encode(['ok' => false, 'message' => 'Phương thức không hợp lệ.'], JSON_UNESCAPED_UNICODE);
@@ -125,7 +138,17 @@ try {
 
     // 3. UC-14: Quản lý Danh mục hàng hóa
     if ($entity === 'hang-hoa') {
+        if(!canApprove()) throw new RuntimeException('Không đủ quyền quản lý hàng hóa.');
         if ($action === 'save') {
+            $photo=null;
+            if(isset($input['photo'])){
+                $photo=base64_decode((string)$input['photo'],true);
+                $info=$photo ? @getimagesizefromstring($photo) : false;
+                if(!$info || strlen($photo)>1500000 || $info[2]!==IMAGETYPE_JPEG || max($info[0],$info[1])>900)
+                    throw new RuntimeException('Ảnh sản phẩm không hợp lệ.');
+                $pdo->exec("CREATE TABLE IF NOT EXISTS anhhanghoa (MaHang VARCHAR(20) PRIMARY KEY, Anh MEDIUMBLOB NOT NULL, FOREIGN KEY (MaHang) REFERENCES hanghoa(MaHang) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+            }
+            $pdo->beginTransaction();
             $isEdit = !empty($input['isEdit']);
             $ma     = trim((string)($input['ma'] ?? ''));
             $ten    = trim((string)($input['ten'] ?? ''));
@@ -175,6 +198,10 @@ try {
                 ghiNhatKy($pdo, $userId, 'Cập nhật sản phẩm', 'HangHoa', "Cập nhật sản phẩm {$ma}");
                 $msg = 'Cập nhật sản phẩm thành công';
             }
+            if($photo!==null){
+                $pdo->prepare("INSERT INTO anhhanghoa(MaHang,Anh) VALUES(?,?) ON DUPLICATE KEY UPDATE Anh=VALUES(Anh)")->execute([$ma,$photo]);
+            }
+            $pdo->commit();
             echo json_encode(['ok' => true, 'message' => $msg, 'duLieuMenu' => layDuLieuMenu($pdo)], JSON_UNESCAPED_UNICODE);
             exit;
         }
@@ -411,6 +438,7 @@ try {
 
     throw new RuntimeException('Yêu cầu không được hỗ trợ.');
 } catch (Throwable $e) {
+    if($pdo->inTransaction())$pdo->rollBack();
     http_response_code(400);
     echo json_encode(['ok' => false, 'message' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
 }

@@ -35,6 +35,44 @@ function taoMaBienBanMoi(PDO $pdo): string
 }
 
 try {
+    if (in_array($action,['edit','delete'],true)) {
+        $ma=trim((string)($input['ma']??''));
+        $pdo->beginTransaction();
+        $q=$pdo->prepare('SELECT NguoiKiem,TrangThaiDuyet FROM kiemke WHERE MaBienBan=? FOR UPDATE');
+        $q->execute([$ma]);
+        $record=$q->fetch(PDO::FETCH_ASSOC);
+        if (!$record || $record['TrangThaiDuyet']==='Đã Duyệt' || (!canApprove() && (int)$record['NguoiKiem']!==$userId)) {
+            throw new RuntimeException('Không thể thay đổi biên bản này.');
+        }
+        if($action==='delete'){
+            $pdo->prepare('DELETE FROM kiemkechitiet WHERE MaBienBan=?')->execute([$ma]);
+            $pdo->prepare('DELETE FROM kiemke WHERE MaBienBan=?')->execute([$ma]);
+            $label='Xóa biên bản kiểm kê';
+        }else{
+            $reason=trim((string)($input['mucDich']??''));
+            if($reason==='')throw new RuntimeException('Vui lòng nhập mục đích.');
+            $q=$pdo->prepare('SELECT MaHang FROM kiemkechitiet WHERE MaBienBan=? FOR UPDATE');
+            $q->execute([$ma]);
+            $expected=array_fill_keys($q->fetchAll(PDO::FETCH_COLUMN),true);
+            $update=$pdo->prepare('UPDATE kiemkechitiet SET SoLuongKiemKe=?,XuLy=? WHERE MaBienBan=? AND MaHang=?');
+            foreach(($input['items']??[]) as $it){
+                $code=$it['maHang']??'';
+                $qty=filter_var($it['slKiemKe']??null,FILTER_VALIDATE_INT);
+                if(!isset($expected[$code])||$qty===false||$qty<0)throw new RuntimeException('Dữ liệu kiểm kê không hợp lệ.');
+                unset($expected[$code]);
+                $update->execute([$qty,$it['xuLy']??'',$ma,$code]);
+            }
+            if($expected)throw new RuntimeException('Thiếu chi tiết kiểm kê.');
+            $pdo->prepare("UPDATE kiemke SET MucDich=?,TrangThaiDuyet='Chờ Phê Duyệt',NguoiDuyet=NULL,Ngay_duyet=NULL,LyDoTuChoi=NULL WHERE MaBienBan=?")->execute([$reason,$ma]);
+            $label='Sửa biên bản kiểm kê';
+        }
+        $pdo->prepare("INSERT INTO nhatkyhoatdong(NguoiDung,HanhDong,DoiTuong,NoiDung) VALUES(?,?,'KiemKe',?)")->execute([$userId,$label,$label.' '.$ma]);
+        $pdo->commit();
+        echo json_encode(['ok'=>true,'message'=>$label.' thành công.']);
+        exit;
+    }
+
+
     // UC-08 / TC-08.01 & TC-08.02: Lưu phiếu kiểm kê
     if ($action === 'save') {
         $maKho   = trim((string)($input['maKho'] ?? ''));
@@ -68,8 +106,8 @@ try {
         ]);
 
         $stmtCt = $pdo->prepare("
-            INSERT INTO kiemkechitiet (MaBienBan, MaHang, DonViTinh, DonGia, SoLuongHeThong, SoLuongKiemKe, ChenhLech, XuLy)
-            VALUES (:bb, :mh, :dvt, 0, :slht, :slkk, :cl, :xl)
+            INSERT INTO kiemkechitiet (MaBienBan, MaHang, DonViTinh, DonGia, SoLuongHeThong, SoLuongKiemKe, XuLy)
+            VALUES (:bb, :mh, :dvt, 0, :slht, :slkk, :xl)
         ");
 
         foreach ($items as $it) {
@@ -88,7 +126,6 @@ try {
                 ':dvt'  => trim((string)($it['dvt'] ?? '')),
                 ':slht' => $slHt,
                 ':slkk' => $slKk,
-                ':cl'   => $cl,
                 ':xl'   => $xl,
             ]);
         }
