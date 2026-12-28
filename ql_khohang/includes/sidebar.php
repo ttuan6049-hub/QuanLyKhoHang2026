@@ -14,10 +14,10 @@ $laAdmin = ($vaiTro === 'QuanTri');
     </div>
 
     <nav class="menu">
-        <a href="index.php#tong-quan" data-view="tong-quan">🏠 Tổng quan</a>
+        <a href="index.php#tong-quan" data-view="tong-quan">Tổng quan</a>
 
         <details open>
-            <summary>🚚 Xuất - nhập với NCC</summary>
+            <summary>Xuất - nhập với NCC</summary>
             <div class="sub">
                 <details open>
                     <summary>Xuất kho</summary>
@@ -31,7 +31,7 @@ $laAdmin = ($vaiTro === 'QuanTri');
         </details>
 
         <details open>
-            <summary>🚚 Xuất - nhập với Nội bộ</summary>
+            <summary>Xuất - nhập với Nội bộ</summary>
             <div class="sub">
                 <details open>
                     <summary>Xuất kho</summary>
@@ -51,7 +51,7 @@ $laAdmin = ($vaiTro === 'QuanTri');
         </details>
 
         <details open>
-            <summary>🚚 Xuất - nhập với NVBH</summary>
+            <summary>Xuất - nhập với NVBH</summary>
             <div class="sub">
                 <details open>
                     <summary>Xuất kho</summary>
@@ -64,11 +64,11 @@ $laAdmin = ($vaiTro === 'QuanTri');
             </div>
         </details>
 
-        <a href="kiemke.php" data-view="kiem-ke">📋 Quản lý kiểm kê</a>
+        <a href="kiemke.php" data-view="kiem-ke">Quản lý kiểm kê</a>
 
         <?php if ($laQuanLyHoacAdmin): ?>
         <details open>
-            <summary>📊 Báo cáo thống kê</summary>
+            <summary>Báo cáo thống kê</summary>
             <div class="sub">
                 <a href="index.php#bc-nhap" data-view="bc-nhap">Báo cáo nhập kho</a>
                 <a href="index.php#bc-ton" data-view="bc-ton">Báo cáo tồn kho</a>
@@ -92,7 +92,7 @@ $laAdmin = ($vaiTro === 'QuanTri');
 
         <?php if ($laAdmin): ?>
         <details open>
-            <summary>⚙️ Quản trị hệ thống</summary>
+            <summary>Quản trị hệ thống</summary>
             <div class="sub">
                 <a href="index.php#tai-khoan" data-view="tai-khoan">Tài khoản người dùng</a>
                 <a href="index.php#chi-nhanh-kho" data-view="chi-nhanh-kho">Chi nhánh / Kho hàng</a>
@@ -101,6 +101,6 @@ $laAdmin = ($vaiTro === 'QuanTri');
         </details>
         <?php endif; ?>
 
-        <a href="index.php#tai-lieu" data-view="tai-lieu">📥 Tải tài liệu hệ thống</a>
+        <a href="index.php#tai-lieu" data-view="tai-lieu">Tải tài liệu hệ thống</a>
     </nav>
 </aside>

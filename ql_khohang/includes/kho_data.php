@@ -117,6 +117,7 @@ function layDanhSachLenhDieuChuyen(PDO $pdo): array
     $lenhList = truyVanAnToan($pdo, "
         SELECT l.MaLenh AS ma,
                l.Loai AS loai,
+               l.SoDienThoai AS sdt, l.DiaChi AS diaChi,
                l.MaKhoXuat AS maKhoXuat,
                COALESCE(kx.Tenkho, l.MaKhoXuat) AS tenKhoXuat,
                l.MaKhoNhap AS maKhoNhap,
