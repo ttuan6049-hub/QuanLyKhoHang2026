@@ -450,3 +450,52 @@ table.records,#view-phieu-xuat table.bang,#view-khac:is(.order-list,.catalog) ta
 #view-form #f-nghiepvu{width:100%}
 .order-list #loc-rieng label{white-space:nowrap}
 @media(min-width:720px) and (max-width:1120px){#loc-rieng label{width:auto}.order-list #loc-rieng label{grid-template-columns:74px minmax(0,1fr)}}
+
+/* Các màn hình theo bản mẫu */
+.user-role,#thong-tin-bang,#view-form .o:has(#f-nghiepvu),#view-form #bar-them-hang,
+#view-form.ncc .o:has(#f-kho),#view-form:not(.returning) .bang-hang tr:not(tfoot tr)>:nth-child(5),
+#view-khac.order-list .breadcrumb,#view-khac.catalog .breadcrumb{display:none!important}
+#view-form.ncc .form-wrap .khung-tt{grid-template-areas:"heading heading" "receiver number" "code ." "phone ." "address reason";grid-template-columns:repeat(2,minmax(0,1fr));padding:22px 4% 6%}
+.ncc .khung-tt h4{grid-area:heading}
+.ncc #wrap-f-nguon{grid-area:receiver}
+.ncc #wrap-f-manguon{grid-area:code}
+.ncc .o:has(#f-ma){grid-area:number}
+.ncc .o:has(#f-sdt){grid-area:phone}
+.ncc .o:has(#f-diachi){grid-area:address}
+.ncc .o:has(#f-lydo){grid-area:reason}
+#view-form .bang-hang,#order-fields~table{table-layout:auto}
+#view-form .bang-hang th{width:auto!important}
+#view-form .bang-hang td input{border:0;text-align:center}
+#view-form .bang-hang td input:focus{outline:1px solid var(--blue)}
+#view-form .bang-hang tfoot td,#order-total td{background:white;font-weight:bold}
+#view-form .bang-hang .num{min-width:45px}
+#view-form .bang-hang .dvt{min-width:42px}
+#view-form .bang-hang td:nth-child(6) input{min-width:78px}
+#view-form .bang-hang th:nth-child(2){min-width:90px}
+#view-form .o label{width:96px}
+#view-form .form-wrap,.content:has(.page-editor:not([hidden])) .modal-box{border-radius:0;box-shadow:none}
+.content:has(.page-editor:not([hidden]))>#view-khac{display:none}
+#modal-chung.page-editor{position:static;display:block;background:transparent;padding:0;z-index:auto}
+#modal-chung.page-editor .modal-box{margin-top:24px;width:100%;max-width:100%;max-height:none;overflow:visible}
+.page-editor .modal-body{max-height:none;overflow:auto}
+.page-editor .modal-head{justify-content:center;background:white;color:black;font-size:17px;padding:22px 8px 8px}
+.page-editor .modal-head button{display:none}
+.page-editor .modal-foot{background:white}
+.page-editor #order-fields{grid-template-columns:repeat(2,minmax(0,1fr));padding:22px}
+#order-fields label{grid-column:1;grid-template-columns:100px minmax(0,1fr)}
+#order-fields label:last-child{grid-column:2;grid-row:5}
+#order-fields textarea{height:52px;border:1px solid var(--blue);resize:vertical;min-width:0}
+#order-fields~.hang-form{display:none}
+#order-actions button{max-width:155px;font:600 13px Arial,sans-serif}
+.page-editor:has(#m-mv) .modal-head{background:var(--blue);color:white;justify-content:start;padding:22px}
+.page-editor:has(#m-mv:disabled) .modal-head{background:#606060}
+.page-editor:has(#m-mv) .o:has(#m-mv){display:none}
+#photo-box{display:flex;align-items:center;gap:18px}
+#photo-box img,#photo-box label{width:140px;height:140px;border-radius:6px;object-fit:contain}
+#photo-box label{display:grid;place-items:center;background:#ddd;cursor:pointer}
+#photo-box label:before{content:"☁";font-size:40px;color:#666}
+#modal-body:has(#m-mv:disabled) #photo-box label{display:none}
+#view-khac.catalog .modal-box{border-radius:10px}
+@media(min-width:1200px){#view-form,.page-editor:has(#order-fields){width:79%}}
+@media(max-width:719px){#view-form.ncc .form-wrap .khung-tt{grid-template-columns:1fr;grid-template-areas:"heading" "receiver" "number" "code" "phone" "address" "reason"}
+.page-editor #order-fields{grid-template-columns:1fr}#order-fields label:last-child{grid-column:1;grid-row:auto}}
