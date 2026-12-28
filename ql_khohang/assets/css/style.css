@@ -453,9 +453,9 @@ table.records,#view-phieu-xuat table.bang,#view-khac:is(.order-list,.catalog) ta
 
 /* Các màn hình theo bản mẫu */
 .user-role,#thong-tin-bang,#view-form .o:has(#f-nghiepvu),#view-form #bar-them-hang,
-#view-form.ncc .o:has(#f-kho),#view-form:not(.returning) .bang-hang tr:not(tfoot tr)>:nth-child(5),
+#view-form:not(.returning) .bang-hang tr:not(tfoot tr)>:nth-child(5),
 #view-khac.order-list .breadcrumb,#view-khac.catalog .breadcrumb{display:none!important}
-#view-form.ncc .form-wrap .khung-tt{grid-template-areas:"heading heading" "receiver number" "code ." "phone ." "address reason";grid-template-columns:repeat(2,minmax(0,1fr));padding:22px 4% 6%}
+#view-form.ncc .form-wrap .khung-tt{grid-template-areas:"heading heading" "receiver number" "code kho" "phone ." "address reason";grid-template-columns:repeat(2,minmax(0,1fr));padding:22px 4% 6%}
 .ncc .khung-tt h4{grid-area:heading}
 .ncc #wrap-f-nguon{grid-area:receiver}
 .ncc #wrap-f-manguon{grid-area:code}
@@ -497,5 +497,12 @@ table.records,#view-phieu-xuat table.bang,#view-khac:is(.order-list,.catalog) ta
 #modal-body:has(#m-mv:disabled) #photo-box label{display:none}
 #view-khac.catalog .modal-box{border-radius:10px}
 @media(min-width:1200px){#view-form,.page-editor:has(#order-fields){width:79%}}
-@media(max-width:719px){#view-form.ncc .form-wrap .khung-tt{grid-template-columns:1fr;grid-template-areas:"heading" "receiver" "number" "code" "phone" "address" "reason"}
+@media(max-width:719px){#view-form.ncc .form-wrap .khung-tt{grid-template-columns:1fr;grid-template-areas:"heading" "receiver" "number" "code" "kho" "phone" "address" "reason"}
 .page-editor #order-fields{grid-template-columns:1fr}#order-fields label:last-child{grid-column:1;grid-row:auto}}
+
+.ncc .o:has(#f-kho){grid-area:kho}
+#order-fields .order-warehouse{grid-column:2;grid-row:2}
+#order-fields label:not(.order-warehouse):has(#l-kx,#l-kn){grid-row:2}
+@media(max-width:719px){
+#order-fields .order-warehouse,#order-fields label:last-child{grid-column:1;grid-row:auto}
+}
