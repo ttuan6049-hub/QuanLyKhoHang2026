@@ -13,7 +13,7 @@ $bienBan = truyVanAnToan($pdo, "
     SELECT kk.MaBienBan,
            kk.MaKho,
            k.Tenkho AS TenKho,
-           DATE_FORMAT(kk.NgayKiem, '%d/%m/%Y') AS NgayKiem,
+           DATE_FORMAT(kk.NgayKiem, '%d/%m/%Y %H:%i') AS NgayKiem, kk.NgayKiem AS Iso,
            kk.MucDich,
            kk.TrangThaiDuyet,
            COALESCE(u.HoTen, '-') AS NguoiKiem
@@ -45,19 +45,23 @@ require __DIR__ . '/includes/header.php';
 require __DIR__ . '/includes/sidebar.php';
 ?>
 <main class="content">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; gap:10px; flex-wrap:wrap;">
-        <div class="breadcrumb" style="margin-bottom:0">Quản lý kiểm kê kho</div>
-        <div style="display:flex; gap:8px;">
-            <button class="nut" type="button" onclick="toggleFormKiemKe()">+ Lập phiếu kiểm kê mới</button>
-            <a class="nut nut-phu" href="index.php#tong-quan">← Quay về trang chủ</a>
-        </div>
-    </div>
+    <form id="kk-filter" class="bo-loc">
+    <div class="dong"><label for="kk-number">Mã biên bản</label><input id="kk-number"></div>
+    <div class="dong"><label for="kk-state">Tình trạng</label><select id="kk-state">
+        <option value="">Tất cả</option><option value="Chờ Phê Duyệt">Chờ duyệt</option>
+        <option value="Đã Duyệt">Đã duyệt</option><option value="Từ Chối">Từ chối</option>
+    </select></div>
+    <div class="dong"><label for="kk-from">Từ ngày</label><input type="date" id="kk-from"></div>
+    <div class="dong"><label for="kk-to">Đến ngày</label><input type="date" id="kk-to"></div>
+    <div><button class="nut">Tìm kiếm ⌕</button></div>
+</form>
+<div class="hang-nut"><button class="nut" type="button" onclick="toggleFormKiemKe()">+ Tạo biên bản kiểm kê</button></div>
 
-    <div id="kk-alert" class="alert-banner" hidden></div>
+<div id="kk-alert" class="alert-banner" hidden></div>
 
     <!-- Form lập phiếu kiểm kê mới (UC-08 / TC-08.01, TC-08.02) -->
     <div id="form-kiem-ke-box" class="form-wrap" style="margin-bottom:18px;" hidden>
-        <div class="form-tieu-de">LẬP PHIẾU KIỂM KÊ KHO</div>
+        <div class="form-tieu-de">BIÊN BẢN KIỂM KÊ</div>
         <div class="khung-tt">
             <div class="o">
                 <label for="kk-kho">Kiểm kê tại kho</label>
@@ -105,8 +109,61 @@ require __DIR__ . '/includes/sidebar.php';
     <?php if (empty($bienBan)): ?>
         <div class="khong-co">Chưa có biên bản kiểm kê nào trong cơ sở dữ liệu.</div>
     <?php else: ?>
-        <?php foreach ($bienBan as $bb): ?>
-            <section class="panel">
+        <div class="scroll-table">
+<table class="bang records"><thead><tr><th>STT</th><th>Mã biên bản</th><th>Mục đích</th><th><button class="sap" id="kk-sort">Thời gian ↕</button></th><th>Tình trạng</th><th>Thao tác</th></tr></thead>
+<tbody id="kk-rows">
+<?php foreach ($bienBan as $idx=>$item):
+    $state = $item['TrangThaiDuyet'];
+    [$color,$label]=['Đã Duyệt'=>['da-duyet','Đã duyệt'],'Từ Chối'=>['tu-choi','Từ chối'],'Chờ Phê Duyệt'=>['cho','Chờ duyệt']][$state]??['cho',$state];
+?>
+<tr data-time="<?= htmlspecialchars($item['Iso']) ?>" data-status="<?= htmlspecialchars($state) ?>">
+<td><?= $idx+1 ?></td><td><?= htmlspecialchars($item['MaBienBan']) ?></td>
+<td><?= htmlspecialchars($item['MucDich']??'') ?></td><td><?= htmlspecialchars($item['NgayKiem']) ?></td>
+<td><span class="tag <?= $color ?>"><?= htmlspecialchars($label) ?></span></td>
+<td><button class="icon-thao-tac" aria-expanded="false" aria-controls="detail-<?= $idx ?>" title="Xem chi tiết">◉</button></td>
+</tr>
+<?php endforeach; ?>
+</tbody></table></div>
+<div id="kk-none" class="khong-co" hidden>Không có biên bản phù hợp.</div>
+<script>
+const kkBody=document.getElementById('kk-rows'),kkRows=[...kkBody.rows];
+const kkValue=id=>document.getElementById('kk-'+id).value;
+let direction=1;
+function filterChecks(){
+    let count=0;
+    for(const row of kkRows){
+        const day=row.dataset.time.slice(0,10);
+        row.hidden=!row.cells[1].textContent.toLowerCase().includes(kkValue('number').trim().toLowerCase())
+           ||!!(kkValue('state')&&kkValue('state')!==row.dataset.status)
+           ||day<kkValue('from')||!!(kkValue('to')&&day>kkValue('to'));
+        if(!row.hidden)row.cells[0].textContent=++count;
+        else if(row.querySelector('button').ariaExpanded==='true')row.querySelector('button').click();
+    }
+    document.getElementById('kk-none').hidden=count>0;
+}
+document.getElementById('kk-filter').oninput=filterChecks;
+document.getElementById('kk-filter').onsubmit=e=>{e.preventDefault();filterChecks()};
+document.getElementById('kk-sort').onclick=e=>{
+    kkRows.sort((a,b)=>direction*a.dataset.time.localeCompare(b.dataset.time));
+    kkBody.append(...kkRows);
+    e.currentTarget.textContent='Thời gian '+(direction===1?'↑':'↓');
+    direction*=-1;
+    filterChecks();
+};
+kkBody.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
+    const panel=document.getElementById(btn.getAttribute('aria-controls'));
+    const open=panel.hidden;
+    document.querySelectorAll('.kk-detail').forEach(el=>el.hidden=true);
+    kkBody.querySelectorAll('button').forEach(b=>b.ariaExpanded='false');
+    panel.hidden=!open;
+    btn.ariaExpanded=String(open);
+    if(open)panel.scrollIntoView({block:'center'});
+});
+document.querySelector('[data-view="kiem-ke"]')?.classList.add('active');
+</script>
+
+<?php foreach ($bienBan as $idx=>$bb): ?>
+            <section class="panel kk-detail" hidden id="detail-<?= $idx ?>">
                 <div class="panel-head" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
                     <span>
                         Biên bản <?= htmlspecialchars($bb['MaBienBan']) ?> &bull; <?= htmlspecialchars($bb['TenKho'] ?? '') ?>
