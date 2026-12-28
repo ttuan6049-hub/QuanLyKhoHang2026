@@ -10,7 +10,7 @@ $danhMucKho = layDanhMucKho($pdo);
 $danhMucHang = layDanhMucHang($pdo);
 
 $bienBan = truyVanAnToan($pdo, "
-    SELECT kk.MaBienBan,
+    SELECT kk.MaBienBan,kk.NguoiKiem AS OwnerId,
            kk.MaKho,
            k.Tenkho AS TenKho,
            DATE_FORMAT(kk.NgayKiem, '%d/%m/%Y %H:%i') AS NgayKiem, kk.NgayKiem AS Iso,
@@ -120,7 +120,11 @@ require __DIR__ . '/includes/sidebar.php';
 <td><?= $idx+1 ?></td><td><?= htmlspecialchars($item['MaBienBan']) ?></td>
 <td><?= htmlspecialchars($item['MucDich']??'') ?></td><td><?= htmlspecialchars($item['NgayKiem']) ?></td>
 <td><span class="tag <?= $color ?>"><?= htmlspecialchars($label) ?></span></td>
-<td><button class="icon-thao-tac" aria-expanded="false" aria-controls="detail-<?= $idx ?>" title="Xem chi tiết">◉</button></td>
+<td><button class="icon-thao-tac" aria-expanded="false" aria-controls="detail-<?= $idx ?>" title="Xem chi tiết">◉</button>
+<?php if($state!=='Đã Duyệt' && ($canApprove || (int)$item['OwnerId']===(int)$_SESSION['id'])): ?>
+<button class="icon-thao-tac" title="Sửa" onclick="editStockCheck(<?= $idx ?>)">✎</button>
+<button class="icon-thao-tac" title="Xóa" onclick="deleteStockCheck(<?= $idx ?>)">×</button>
+<?php endif; ?></td>
 </tr>
 <?php endforeach; ?>
 </tbody></table></div>
@@ -150,11 +154,11 @@ document.getElementById('kk-sort').onclick=e=>{
     direction*=-1;
     filterChecks();
 };
-kkBody.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
+kkBody.querySelectorAll('button[aria-controls]').forEach(btn=>btn.onclick=()=>{
     const panel=document.getElementById(btn.getAttribute('aria-controls'));
     const open=panel.hidden;
     document.querySelectorAll('.kk-detail').forEach(el=>el.hidden=true);
-    kkBody.querySelectorAll('button').forEach(b=>b.ariaExpanded='false');
+    kkBody.querySelectorAll('button[aria-controls]').forEach(b=>b.ariaExpanded='false');
     panel.hidden=!open;
     btn.ariaExpanded=String(open);
     if(open)panel.scrollIntoView({block:'center'});
@@ -221,7 +225,51 @@ document.querySelector('[data-view="kiem-ke"]')?.classList.add('active');
 <script>
 const KK_HANG_HOA = <?= json_encode($danhMucHang, JSON_UNESCAPED_UNICODE) ?>;
 
+let editCheck='';
+const savedChecks=<?= json_encode(array_values($bienBan), JSON_HEX_TAG) ?>;
+const savedLines=<?= json_encode($chiTietMap, JSON_HEX_TAG) ?>;
+function editStockCheck(index){
+    const bb=savedChecks[index];
+    editCheck=bb.MaBienBan;
+    const kho=document.getElementById('kk-kho');
+    kho.value=bb.MaKho;kho.disabled=true;
+    document.getElementById('kk-muc-dich').value=bb.MucDich;
+    const tbody=document.getElementById('kk-ds-hang');
+    tbody.replaceChildren();
+    savedLines[editCheck].forEach((line,i)=>{
+        const row=tbody.insertRow();
+        row.dataset.mahang=line.MaHang;
+        row.dataset.dvt=line.DonViTinh||'';
+        row.dataset.slht=line.SoLuongHeThong;
+        for(const value of [i+1,line.MaHang,line.TenHang,line.DonViTinh,line.SoLuongHeThong])row.insertCell().textContent=value;
+        const qty=document.createElement('input');
+        qty.type='number';qty.min=0;qty.className='num kk-input-sl';qty.value=line.SoLuongKiemKe;
+        row.insertCell().append(qty);
+        const diff=row.insertCell();diff.className='kk-cl';diff.textContent=line.ChenhLech;
+        const action=document.createElement('input');action.className='kk-xuly';action.value=line.XuLy||'';
+        row.insertCell().append(action);
+        qty.oninput=()=>tinhChenhLechKk(qty,Number(line.SoLuongHeThong));
+    });
+    toggleFormKiemKe(true);
+    document.getElementById('form-kiem-ke-box').scrollIntoView({block:'center'});
+}
+async function deleteStockCheck(index){
+    const ma=savedChecks[index].MaBienBan;
+    if(!confirm('Xóa biên bản '+ma+' và các dòng hàng của biên bản này?'))return;
+    const response=await fetch('api/kiem_ke.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ma,action:'delete'})});
+    const data=await response.json();
+    if(data.ok)location.reload();else showKkAlert(data.message,true);
+}
+
+
 function toggleFormKiemKe(force) {
+    if(force!==true){
+        editCheck='';
+        document.getElementById('kk-kho').disabled=false;
+        document.getElementById('kk-kho').value='';
+        document.getElementById('kk-muc-dich').value='Kiểm kê định kỳ kho';
+        taiHangTheoKhoKiemKe();
+    }
     const box = document.getElementById('form-kiem-ke-box');
     box.hidden = (typeof force === 'boolean') ? !force : !box.hidden;
 }
@@ -308,7 +356,7 @@ async function luuPhieuKiemKe() {
     const res = await fetch('api/kiem_ke.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'save', maKho, mucDich, items })
+        body: JSON.stringify({ action:editCheck?'edit':'save',ma:editCheck, maKho, mucDich, items })
     });
     const data = await res.json();
     if (!data.ok) {
