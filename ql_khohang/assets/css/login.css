@@ -211,3 +211,18 @@ body {
         height: 190px;
     }
 }
+
+/* Màn hình đăng nhập theo mẫu Figma */
+.container{width:100%}
+.header{height:clamp(56px,6.3vw,88px);justify-content:space-between;padding:0 10% 0 2%;background:#100ba8}
+.header span{font-size:24px}
+.main{min-height:calc(100vh - clamp(56px,6.3vw,88px));padding-bottom:9vh}
+.login-box{width:min(79vw,1080px)}
+.login-media{width:57%;position:relative;aspect-ratio:1.36}
+.login-media .login-image{position:absolute;max-width:none;width:236%;height:217%;left:-29%;top:-65%;object-fit:fill}
+.login-form{padding:clamp(18px,3vw,42px) 3%;box-shadow:3px 4px 7px #0004}
+.login-form h3{font-size:clamp(14px,1.8vw,25px);margin-bottom:6%;font-weight:500;color:#112f59}
+.form-group label{font-size:clamp(13px,1.3vw,18px)}
+.form-group input,.login-btn{height:clamp(36px,3.7vw,50px);font-size:15px}
+.options{font-size:13px;margin-bottom:9%}
+@media(max-width:760px){.login-box{flex-direction:column;width:min(100%,460px)}.login-media,.login-form{width:100%;border-radius:8px}.login-media{height:auto}.login-form{padding:22px}}
