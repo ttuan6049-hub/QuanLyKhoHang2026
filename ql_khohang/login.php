@@ -61,13 +61,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body>
 <div class="container">
-    <div class="header">☆ Công ty ABC</div>
+    <div class="header">☆ Công ty ABC <span aria-hidden="true"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14l-2-4V9a5 5 0 0 0-10 0v4zM10 20h4"/><circle cx="18" cy="5" r="2" fill="white"/></svg>　⟲</span></div>
 
     <div class="main">
         <div class="login-box">
             <div class="login-media">
                 <img
-                    src="assets/img/kho.jpg"
+                    src="assets/img/dang-nhap.png"
                     class="login-image"
                     alt="Hình ảnh kho hàng"
                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
