@@ -96,7 +96,17 @@ function handleRoute() {
     if (VIEW_CONFIG_PHIEU[hash]) {
         const cfg = VIEW_CONFIG_PHIEU[hash];
         document.getElementById('view-phieu-xuat').hidden = false;
+
         document.getElementById('phieu-breadcrumb').textContent = cfg.title;
+        const nhan = cfg.loai === 'Nhập' ? 'Nguồn xuất' : 'Nguồn nhận';
+        document.querySelector('label[for="loc-nguon"]').textContent = nhan;
+        document.getElementById('cot-nguon').textContent = nhan;
+        const ds = cfg.loai === 'Nhập' ? STATE.phieuNhap : STATE.phieuXuat;
+        const loc = document.getElementById('loc-nguon');
+        loc.replaceChildren(new Option('Tất cả',''));
+        for (const ten of new Set(ds.filter(p => !p.nghiepVu || p.nghiepVu === cfg.nv).map(p=>p.nguon).filter(Boolean))) loc.add(new Option(ten,ten));
+        for (const id of ['loc-ma','loc-tu','loc-den','loc-tinh-trang']) document.getElementById(id).value='';
+
         document.getElementById('btn-tao-phieu').textContent = cfg.btn;
         document.getElementById('btn-tao-phieu').onclick = () => moFormPhieu('create', cfg.loai, cfg.nv);
         renderDanhSachPhieu();
@@ -235,6 +245,11 @@ function initFiltersAndSelects() {
     });
 }
 
+
+let sapXep = {cot:'', chieu:1};
+function giaTriPhieu(p) {
+    return (p.ds || []).reduce((s, it) => s + Math.round(it.gia * it.sl * (1 - (it.ck || 0) / 100)), 0);
+}
 function renderDanhSachPhieu() {
     const cfg = VIEW_CONFIG_PHIEU[STATE.currentView];
     if (!cfg) return;
@@ -249,13 +264,23 @@ function renderDanhSachPhieu() {
     const filtered = sourceList.filter(p => {
         if (p.nghiepVu && p.nghiepVu !== cfg.nv) return false;
         if (ma && !p.ma.toLowerCase().includes(ma)) return false;
-        if (nguon && !p.nguon.includes(nguon)) return false;
+        if (nguon && p.nguon !== nguon) return false;
         if (tt && p.tinhTrang !== tt) return false;
         if (tu && p.thoiGian.slice(0, 10) < tu) return false;
         if (den && p.thoiGian.slice(0, 10) > den) return false;
         return true;
     });
 
+
+    document.querySelectorAll('.sap').forEach(btn=>{
+        const cot = btn.dataset.sort;
+        btn.textContent = (cot==='gia'?'Giá trị ':'Thời gian ') + (sapXep.cot!==cot?'↕':sapXep.chieu===1?'↑':'↓');
+        btn.onclick=()=>{
+            sapXep={cot,chieu:sapXep.cot===cot?-sapXep.chieu:1};
+            renderDanhSachPhieu();
+        };
+    });
+    if(sapXep.cot) filtered.sort((a,b)=>sapXep.chieu*(sapXep.cot==='gia'?giaTriPhieu(a)-giaTriPhieu(b):String(a.thoiGian||'').localeCompare(String(b.thoiGian||''))));
     const tbody = document.getElementById('ds-phieu');
     const emptyEl = document.getElementById('khong-co');
 
@@ -267,7 +292,7 @@ function renderDanhSachPhieu() {
     emptyEl.hidden = true;
 
     tbody.innerHTML = filtered.map((p, idx) => {
-        const tong = (p.ds || []).reduce((s, it) => s + Math.round(it.gia * it.sl * (1 - (it.ck || 0) / 100)), 0);
+        const tong = giaTriPhieu(p);
         const tagCls = p.tinhTrang === 'Đã Duyệt' ? 'da-duyet' : (p.tinhTrang === 'Từ Chối' ? 'tu-choi' : 'cho');
         const duyetBtns = (STATE.canApprove && p.tinhTrang === 'Chờ Phê Duyệt')
             ? `<button class="icon-thao-tac" title="Phê duyệt" onclick="duyetHoacTuChoiPhieu('${escapeHtml(p.ma)}', 'approve')">✅</button>
@@ -281,8 +306,8 @@ function renderDanhSachPhieu() {
         return `
             <tr>
                 <td>${idx + 1}</td>
-                <td><strong>${escapeHtml(p.ma)}</strong></td>
-                <td>${escapeHtml(p.tenKho || p.maKho)}</td>
+                <td title="${escapeHtml(p.tenKho || p.maKho || '')}"><strong>${escapeHtml(p.ma)}</strong></td>
+
                 <td class="trai">${escapeHtml(p.nguon || '-')}</td>
                 <td class="so">${tong.toLocaleString('en-US')} đ</td>
                 <td>${escapeHtml((p.thoiGian || '').replace('T', ' '))}</td>
@@ -777,7 +802,33 @@ function chuanBiManHinhMuc(hash) {
     btnXuat.hidden = !isBaoCao;
     btnXuat.textContent = (hash === 'bc-xuat-nhap-ton') ? '⬇ Tải báo cáo (.xls)' : '⬇ Xuất báo cáo (.xls)';
 
-    document.getElementById('wrap-loc-tu-khoa').hidden = isBaoCao || hash === 'nhat-ky';
+
+    const fields = {
+        'hang-hoa':['Mã hàng','Tên hàng'],
+        'nguon-hang':['Mã nguồn','Tên nguồn','Loại nguồn','Số điện thoại'],
+        'lenh-xuat-nb':['Mã lệnh','Kho nhập','Phê duyệt','Từ ngày','Đến ngày'],
+        'lenh-nhap-nb':['Mã lệnh','Kho xuất','Phê duyệt','Từ ngày','Đến ngày']
+    }[hash] || [];
+    document.getElementById('tim-muc').value='';
+    const box=document.getElementById('loc-rieng');
+    box.replaceChildren();
+    for(const field of fields){
+        const label=document.createElement('label');
+        label.className='dong';
+        label.textContent=({'Kho nhập':'Nguồn nhận','Kho xuất':'Nguồn xuất','Phê duyệt':'Tình trạng','Mã hàng':'Mã hàng hóa','Tên hàng':'Tên hàng hóa'})[field]||field;
+        const choose=['Loại nguồn','Kho nhập','Kho xuất','Phê duyệt'].includes(field);
+        const el=document.createElement(choose?'select':'input');
+        if(choose){
+            el.add(new Option('Tất cả',''));
+            for(const v of new Set((STATE.duLieuMenu[hash]?.rows||[]).map(r=>r[field]).filter(Boolean))) el.add(new Option(v,v));
+        }else el.type=field.endsWith('ngày')?'date':'text';
+        el.dataset.field=field;
+        el.oninput=veBangMucDangChon;
+        label.append(el);
+        box.append(label);
+    }
+    document.getElementById('btn-them-muc').textContent=({'hang-hoa':'+ Thêm hàng hóa','nguon-hang':'+ Thêm mới nguồn','lenh-nhap-nb':'+ Tạo lệnh nhập','lenh-xuat-nb':'+ Tạo lệnh xuất'})[hash]||'+ Thêm mới';
+    document.getElementById('wrap-loc-tu-khoa').hidden = fields.length>0 || isBaoCao || hash === 'nhat-ky';
     document.getElementById('wrap-loc-ngay-tu').hidden = !['bc-nhap', 'nhat-ky'].includes(hash);
     document.getElementById('wrap-loc-ngay-den').hidden = !['bc-nhap', 'nhat-ky'].includes(hash);
     document.getElementById('wrap-loc-ncc').hidden = hash !== 'bc-nhap';
@@ -923,6 +974,17 @@ function layDuLieuMucDaLoc() {
     const entry = STATE.duLieuMenu[hash] || { rows: [] };
     let rows = entry.rows || [];
 
+
+    for(const el of document.querySelectorAll('#loc-rieng [data-field]')){
+        const f=el.dataset.field, v=el.value.trim().toLowerCase();
+        if(!v) continue;
+        rows=rows.filter(r=>{
+            if(f==='Từ ngày') return parseVnDateToIso(r['Ngày tạo'])>=v;
+            if(f==='Đến ngày') return parseVnDateToIso(r['Ngày tạo'])<=v;
+            const val=String(r[f]??'').toLowerCase();
+            return el.tagName==='SELECT'?val===v:val.includes(v);
+        });
+    }
     const kw = (document.getElementById('tim-muc')?.value || '').trim().toLowerCase();
     if (kw) {
         rows = rows.filter(r => Object.values(r).some(v => String(v ?? '').toLowerCase().includes(kw)));
@@ -993,12 +1055,15 @@ function veBangMucDangChon() {
     }
 
     emptyEl.hidden = true;
-    const cols = Object.keys(rows[0]);
+    const cols = ({
+        'hang-hoa':['Tên hàng','Mã hàng','Loại sản phẩm','Đơn vị tính','Mã vạch'],
+        'nguon-hang':['Tên nguồn','Loại nguồn','Mã nguồn','Số điện thoại','Địa chỉ']
+    })[hash] || Object.keys(rows[0]);
     const hasActionCol = isCrud || isLenh;
     thead.innerHTML = `<tr><th>STT</th>${cols.map(c => `<th>${escapeHtml(c)}</th>`).join('')}${hasActionCol ? '<th>Thao tác</th>' : ''}</tr>`;
 
     tbody.innerHTML = rows.map((r, i) => {
-        const pk = r[cols[0]];
+        const pk = hash==='hang-hoa'?r['Mã hàng']:hash==='nguon-hang'?r['Mã nguồn']:r[cols[0]];
         const rowJson = encodeURIComponent(JSON.stringify(r));
         let actions = '';
         if (isCrud) {
