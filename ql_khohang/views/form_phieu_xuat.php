@@ -125,12 +125,12 @@
                             <th style="width:38px">STT</th>
                             <th>Tên hàng hóa</th>
                             <th style="width:75px">Mã hàng</th>
-                            <th style="width:70px">ĐVT</th>
+                            <th style="width:70px">Đơn vị tính</th>
                             <th style="width:110px">Trạng thái SP</th>
                             <th style="width:105px">Đơn giá</th>
                             <th style="width:75px" id="th-sl-goc" hidden>SL Xuất gốc</th>
                             <th style="width:85px">Số lượng</th>
-                            <th style="width:75px">CK (%)</th>
+                            <th style="width:75px">Chiết khấu</th>
                             <th style="width:120px">Thành tiền</th>
                             <th style="width:130px" id="th-ghi-chu" hidden>Ghi chú thiếu hàng</th>
                             <th style="width:45px">Xóa</th>
@@ -139,7 +139,7 @@
                     <tbody id="ds-hang-form"></tbody>
                     <tfoot>
                         <tr>
-                            <td colspan="9" id="td-tong-colspan" style="text-align:right">Tổng cộng</td>
+                            <td colspan="9" id="td-tong-colspan" style="text-align:right">Tổng</td>
                             <td id="tong-tien" style="text-align:right">0</td>
                             <td id="td-tong-extra" colspan="2"></td>
                         </tr>

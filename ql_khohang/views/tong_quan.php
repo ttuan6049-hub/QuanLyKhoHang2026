@@ -5,29 +5,6 @@
     </div>
 
     <div id="dashboard-wrapper">
-        <div class="kpi-strip">
-            <div class="kpi-mini" onclick="location.hash='#hang-hoa'" title="Xem danh mục hàng hóa">
-                <div class="lbl">Tổng số mặt hàng</div>
-                <div class="val" id="kpi-mat-hang">0</div>
-            </div>
-            <div class="kpi-mini" onclick="location.hash='#bc-ton'" title="Xem báo cáo tồn kho">
-                <div class="lbl">Tổng lượng tồn kho</div>
-                <div class="val" id="kpi-ton-nhanh">0</div>
-            </div>
-            <div class="kpi-mini" onclick="location.hash='#phieu-xuat'" title="Xem danh sách phiếu kho">
-                <div class="lbl">Phiếu xuất / nhập trong kỳ</div>
-                <div class="val" id="kpi-phieu-nhanh">0</div>
-            </div>
-            <div class="kpi-mini warn" onclick="location.hash='#bc-ton'" title="Xem hàng hóa tồn thấp">
-                <div class="lbl">Mặt hàng sắp hết (≤ 10)</div>
-                <div class="val" id="kpi-sap-het">0</div>
-            </div>
-            <div class="kpi-mini pending" onclick="location.hash='#phieu-xuat'" title="Xem phiếu chờ phê duyệt">
-                <div class="lbl">Phiếu / Kiểm kê chờ duyệt</div>
-                <div class="val" id="kpi-cho-duyet">0</div>
-            </div>
-        </div>
-
         <section class="panel">
             <div class="panel-head">TỔNG QUAN</div>
             <div class="panel-body">
