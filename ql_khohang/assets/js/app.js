@@ -73,6 +73,7 @@ function initNotifications() {
 
 /* ---------- 2. Điều hướng SPA theo Hash ---------- */
 function handleRoute() {
+    dongModalChung();
     const hash = (location.hash || '#tong-quan').replace('#', '');
     STATE.currentView = hash;
 
@@ -159,11 +160,6 @@ function renderDashboard(tk) {
     const fmt = n => Number(n || 0).toLocaleString('vi-VN');
     const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = fmt(v); };
 
-    setTxt('kpi-mat-hang', tk.tongMatHang);
-    setTxt('kpi-ton-nhanh', tk.tongTonKho);
-    setTxt('kpi-phieu-nhanh', tk.tongPhieu);
-    setTxt('kpi-sap-het', tk.sapHetHang);
-    setTxt('kpi-cho-duyet', tk.choPheDuyet);
     setTxt('kpi-tong-phieu', tk.tongPhieu);
     setTxt('kpi-tong-ton', tk.tongTonKho);
     setTxt('kpi-so-phieu-xuat', tk.soPhieuXuat);
@@ -391,7 +387,9 @@ function bindFormEvents() {
     });
 }
 
-function moFormPhieu(mode, loai, nghiepVu, maPhieu = '') {
+function moFormPhieu(mode, loai, nghiepVu, maPhieu = '',warehouse='') {
+    if(mode==='create'&&!warehouse&&['nhap_ncc','xuat_hoan_ncc'].includes(nghiepVu))
+        return warehouseFor(loai==='Nhập'?'Nhập tại kho':'Xuất tại kho',k=>moFormPhieu(mode,loai,nghiepVu,maPhieu,k));
     STATE.formMode = mode;
     STATE.formLoai = loai;
     STATE.formNghiepVu = nghiepVu;
@@ -416,7 +414,10 @@ function moFormPhieu(mode, loai, nghiepVu, maPhieu = '') {
 
     document.getElementById('th-sl-goc').hidden = !isNhapNb;
     document.getElementById('th-ghi-chu').hidden = !isNhapNb;
-    document.getElementById('td-tong-colspan').colSpan = isNhapNb ? 10 : 9;
+    byId('view-form').classList.toggle('ncc',isNcc);
+    byId('view-form').classList.toggle('returning',nghiepVu==='nhap_tra_lai_nvbh');
+    byId('td-tong-colspan').colSpan=(isNhapNb||nghiepVu==='nhap_tra_lai_nvbh')?8:7;
+    byId('td-tong-extra').colSpan=isNhapNb?2:1;
 
     byId('lbl-f-lydo').textContent=loai==='Nhập'?'Lý do nhập':'Lý do xuất';
     byId('lbl-f-nguon').textContent=loai==='Nhập'?'Nguồn xuất':'Nguồn nhận';
@@ -429,7 +430,7 @@ function moFormPhieu(mode, loai, nghiepVu, maPhieu = '') {
     selNv.innerHTML = `<option value="${nghiepVu}">${escapeHtml(VIEW_CONFIG_PHIEU[STATE.currentView]?.title || nghiepVu)}</option>`;
 
     document.getElementById('f-ma').value = 'Tự động';
-    document.getElementById('f-kho').value = STATE.danhMucKho[0]?.ma || '';
+    document.getElementById('f-kho').value = warehouse || STATE.danhMucKho[0]?.ma || '';
     document.getElementById('f-nguon').value = '';
     document.getElementById('f-manguon').value = '';
     document.getElementById('f-khonhan').value = '';
@@ -580,7 +581,7 @@ function renderBangHangForm() {
                            value="${escapeHtml(it.ghiChu || '')}" onchange="STATE.formItems[${idx}].ghiChu=this.value"></td>`
                     : ''
                 }
-                <td><button type="button" class="nut-xoa" onclick="STATE.formItems.splice(${idx},1); renderBangHangForm();">🗑️</button></td>
+                <td><button type="button" class="icon-thao-tac" title="Xóa" onclick="STATE.formItems.splice(${idx},1); renderBangHangForm();">🗑️</button></td>
             </tr>
         `;
     }).join('');
@@ -814,7 +815,7 @@ function chuanBiManHinhMuc(hash) {
 
 
     const fields = {
-        'hang-hoa':['Mã hàng','Tên hàng'],
+        'hang-hoa':['Mã hàng','Tên hàng','Từ ngày','Đến ngày'],
         'nguon-hang':['Mã nguồn','Tên nguồn','Loại nguồn','Số điện thoại'],
         'lenh-xuat-nb':['Mã lệnh','Kho nhập','Phê duyệt','Từ ngày','Đến ngày'],
         'lenh-nhap-nb':['Mã lệnh','Kho xuất','Phê duyệt','Từ ngày','Đến ngày']
@@ -989,6 +990,7 @@ function layDuLieuMucDaLoc() {
         const f=el.dataset.field, v=el.value.trim().toLowerCase();
         if(!v) continue;
         rows=rows.filter(r=>{
+            if((f==='Từ ngày'||f==='Đến ngày')&&!r['Ngày tạo'])return false;
             if(f==='Từ ngày') return parseVnDateToIso(r['Ngày tạo'])>=v;
             if(f==='Đến ngày') return parseVnDateToIso(r['Ngày tạo'])<=v;
             const val=String(r[f]??'').toLowerCase();
@@ -1109,6 +1111,9 @@ function moModalSuaMuc(encoded) {
     moModalFormMuc(true, JSON.parse(decodeURIComponent(encoded)));
 }
 function dongModalChung() {
+    byId('modal-chung').classList.remove('page-editor');
+    byId('editor-path')?.remove();
+    byId('order-actions')?.remove();
     byId('modal-submit-btn').hidden=false;
     document.getElementById('modal-chung').hidden = true;
 }
@@ -1167,8 +1172,10 @@ function drawOrders(rows){
     byId('khong-co-muc').textContent='Không tìm thấy lệnh phù hợp.';
 }
 
-function moModalThemLenh(order=null){
+function moModalThemLenh(order=null,warehouse=''){
     const incoming=STATE.currentView==='lenh-nhap-nb',loai=incoming?'Nhập':'Xuất';
+    if(!order&&!warehouse)return warehouseFor(incoming?'Nhập tại kho':'Xuất tại kho',k=>moModalThemLenh(null,k));
+    editorPage('Xuất - nhập với Nội bộ > '+(order?'Thông tin':'Tạo mới')+' lệnh '+loai.toLowerCase()+' kho');
     const locked=order?.tinhTrang==='Đã Duyệt';
     const body=byId('modal-body'),save=byId('modal-submit-btn');
     const options=arr=>arr.map(x=>`<option value="${escapeHtml(x.ma)}">${escapeHtml(x.ma)} - ${escapeHtml(x.ten)}</option>`).join('');
@@ -1178,20 +1185,36 @@ function moModalThemLenh(order=null){
       <fieldset class="khung-tt" id="order-fields"><h4>Thông tin chung</h4>
       <label>Nguồn xuất<select id="l-kx" required>${options(STATE.danhMucKho)}</select></label>
       <label>Nguồn nhận<select id="l-kn" required>${options(STATE.danhMucKho)}</select></label>
-      <label>Mã nguồn<input id="l-code" readonly></label>
+      <label>Mã nguồn<select id="l-code"></select></label>
       <label>Số điện thoại<input id="l-phone" type="tel" maxlength="20"></label>
-      <label>Địa chỉ<input id="l-address" maxlength="255"></label>
-      <label>Lý do<input id="l-lydo" maxlength="255"></label></fieldset>
+      <label>Địa chỉ<textarea id="l-address" maxlength="255"></textarea></label>
+      <label>Lý do ${loai.toLowerCase()}<textarea id="l-lydo" maxlength="255"></textarea></label></fieldset>
       <div class="hang-form" ${locked?'hidden':''}><select id="l-sp">${options(STATE.danhMucHang)}</select>
       <button class="nut" id="l-add">+ Thêm hàng</button><button class="nut" id="l-file">+ Thêm hàng từ file ngoài</button><button class="nut" id="l-pick">+ Thêm hàng từ hệ thống</button></div>
-      <table class="bang-hang"><thead><tr><th>STT</th><th>Tên hàng hóa</th><th>Mã hàng</th><th>Đơn vị tính</th><th>Đơn giá</th><th>Số lượng</th><th>Chiết khấu (%)</th><th>Thành tiền</th><th>Thao tác</th></tr></thead>
-      <tbody id="l-lines"></tbody></table><strong id="l-total"></strong>`;
+      <table class="bang-hang"><thead><tr><th>STT</th><th>Tên hàng hóa</th><th>Mã hàng</th><th>Đơn vị tính</th><th>Đơn giá</th><th>Số lượng</th><th>Chiết khấu</th><th>Thành tiền</th><th>Xóa</th></tr></thead>
+      <tbody id="l-lines"></tbody><tfoot id="order-total"><tr><td colspan="7">Tổng</td><td id="l-total"></td><td></td></tr></tfoot></table>`;
     byId('order-fields').disabled=locked;
     if(order){
         byId('l-kx').value=order.maKhoXuat;
         byId('l-kn').value=order.maKhoNhap;
     }else if(byId('l-kn').options.length>1) byId('l-kn').selectedIndex=1;
     const source=byId(incoming?'l-kx':'l-kn');
+    const own=byId(incoming?'l-kn':'l-kx');
+    own.closest('label').hidden=true;
+    if(!order)own.value=warehouse;
+    const previous=source.value;
+    source.replaceChildren(new Option('',''));
+    byId('l-code').add(new Option('',''));
+    for(const k of STATE.danhMucKho.filter(k=>k.ma!==own.value)){
+        source.add(new Option(k.ten,k.ma));
+        byId('l-code').add(new Option(k.ma,k.ma));
+    }
+    source.value=order?previous:'';
+    byId('l-code').onchange=()=>source.value=byId('l-code').value;
+    const actions=document.createElement('div');
+    actions.id='order-actions';actions.className='hang-nut';actions.hidden=locked;
+    actions.append(byId('l-file'),byId('l-pick'));
+    byId('editor-path').after(actions);
     source.onchange=()=>byId('l-code').value=source.value;
     source.onchange();
     byId('l-phone').value=order?.sdt||'';
@@ -1200,7 +1223,7 @@ function moModalThemLenh(order=null){
     const lines=byId('l-lines');
     function totals(){
         [...lines.rows].forEach((row,i)=>row.cells[7].textContent=vnd(giaTriPhieu({ds:[items[i]]})));
-        byId('l-total').textContent='Tổng giá trị: '+vnd(giaTriPhieu({ds:items}));
+        byId('l-total').textContent=vnd(giaTriPhieu({ds:items}));
     }
     function draw(){
         lines.innerHTML=items.map((it,i)=>{
@@ -1378,6 +1401,10 @@ function moModalFormMuc(isEdit, row) {
             fieldHtml('m-dc', 'Địa chỉ *', row['Địa chỉ'] || '');
     }
 
+    if(hash==='hang-hoa'){
+        editorPage('Quản lý danh mục hàng hóa > '+title.textContent);
+        productPhoto(row);
+    }
     const btn = document.getElementById('modal-submit-btn');
     btn.textContent = 'Lưu lại';
     btn.onclick = () => luuBanGhiMuc(isEdit);
@@ -1401,6 +1428,7 @@ async function luuBanGhiMuc(isEdit) {
         Object.assign(payload, {
             ma: document.getElementById('m-ma').value,
             ten: document.getElementById('m-ten').value,
+            photo:byId('product-file')?.dataset.photo,
             maVach: document.getElementById('m-mv').value,
             loai: document.getElementById('m-loai').value,
             dvt: document.getElementById('m-dvt').value,
@@ -1605,6 +1633,7 @@ function viewProduct(encoded){
     const row=JSON.parse(decodeURIComponent(encoded));
     moModalFormMuc(true,row);
     byId('modal-title').textContent='Thông tin hàng hóa';
+    byId('editor-path').textContent='Quản lý danh mục hàng hóa > Xem hàng hóa';
     byId('modal-body').querySelectorAll('input').forEach(input=>input.disabled=true);
     const btn=byId('modal-submit-btn');
     btn.textContent='Cập nhật thông tin hàng hóa';
@@ -1665,4 +1694,59 @@ function importStock(add){
     dlg.querySelector('.modal-foot button').onclick=()=>dlg.close();
     apply.onclick=()=>{for(const [product,qty] of parsed)add(product,qty);dlg.close()};
     dlg.showModal();
+}
+
+function warehouseFor(label, proceed){
+    const dialog=document.createElement('dialog');
+    dialog.className='product-picker';
+    dialog.style.width='min(420px,95vw)';
+    dialog.innerHTML=`<form method="dialog"><div class="modal-head">${label}</div>
+      <div class="modal-body"><select required aria-label="${label}" style="padding:10px"><option value="">Chọn kho</option></select></div>
+      <div class="modal-foot"><button type="button" class="nut nut-phu">Hủy</button><button class="nut">Tiếp tục</button></div></form>`;
+    document.body.append(dialog);
+    const select=dialog.querySelector('select');
+    for(const k of STATE.danhMucKho)select.add(new Option(k.ten,k.ma));
+    dialog.querySelector('.nut-phu').onclick=()=>dialog.close();
+    dialog.querySelector('form').onsubmit=e=>{e.preventDefault();dialog.close();proceed(select.value)};
+    dialog.onclose=()=>dialog.remove();
+    dialog.showModal();
+}
+function editorPage(title){
+    const modal=byId('modal-chung');
+    modal.classList.add('page-editor');
+    byId('editor-path')?.remove();
+    const crumb=document.createElement('div');
+    crumb.id='editor-path';
+    crumb.className='breadcrumb';
+    crumb.textContent=title;
+    modal.prepend(crumb);
+    document.querySelector('.content').scrollTop=0;
+}
+function productPhoto(row){
+    const target=byId('m-dvt').closest('.o');
+    target.insertAdjacentHTML('beforebegin',`<div>Hình ảnh</div><div id="photo-box"><img hidden alt="Ảnh hàng hóa"><label>Chọn ảnh<input id="product-file" type="file" accept="image/jpeg,image/png,image/webp" hidden></label></div>`);
+    const file=byId('product-file'), img=byId('photo-box').querySelector('img');
+    if(row['Mã hàng']){
+        img.onload=()=>img.hidden=false;
+        img.src='api/danh_muc.php?photo='+encodeURIComponent(row['Mã hàng'])+'&v='+Date.now();
+    }
+    file.onchange=async()=>{
+        const selected=file.files[0];
+        if(!selected)return;
+        const btn=byId('modal-submit-btn');
+        btn.disabled=true;
+        try{
+            if(selected.size>5000000||!['image/jpeg','image/png','image/webp'].includes(selected.type))throw Error();
+            const bitmap=await createImageBitmap(selected);
+            const canvas=document.createElement('canvas'),scale=Math.min(1,900/Math.max(bitmap.width,bitmap.height));
+            canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+            canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+            const c=canvas.getContext('2d');
+            c.fillStyle='white';c.fillRect(0,0,canvas.width,canvas.height);
+            c.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+            img.src=canvas.toDataURL('image/jpeg',.86);
+            img.hidden=false;file.dataset.photo=img.src.split(',')[1];
+        }catch{file.value='';alert('Vui lòng chọn ảnh JPG, PNG hoặc WebP tối đa 5 MB.')}
+        finally{btn.disabled=false}
+    };
 }
