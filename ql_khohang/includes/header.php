@@ -15,7 +15,7 @@ $soChuaDoc = count(array_filter($thongBaoList, fn($tb) => !empty($tb['chuaDoc'])
 <body>
 
 <div class="topbar">
-   <div class="brand">☆ Công ty ABC &bull; Quản lý kho hàng</div>
+   <div class="brand">☆ Công ty ABC</div>
     <div class="top-icons">
         <span class="top-user"><?= htmlspecialchars($tenHienThi) ?> (<?= htmlspecialchars($vaiTro) ?>)</span>
 
