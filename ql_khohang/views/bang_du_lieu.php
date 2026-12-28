@@ -13,6 +13,7 @@
 
     <!-- Thanh bộ lọc động theo từng loại màn hình (Danh mục / Báo cáo / Nhật ký) -->
     <div class="bo-loc" id="bo-loc-muc">
+        <div id="loc-rieng"></div>
         <div class="dong" id="wrap-loc-tu-khoa">
             <label for="tim-muc">Từ khóa</label>
             <input id="tim-muc" type="text" placeholder="Nhập từ khóa tìm kiếm..." oninput="veBangMucDangChon()">
@@ -66,7 +67,7 @@
         </div>
 
         <div>
-            <button class="nut" type="button" id="btn-loc-muc" onclick="thucHienLocMuc()">Xem dữ liệu 🔍</button>
+            <button class="nut" type="button" id="btn-loc-muc" onclick="thucHienLocMuc()">Tìm kiếm ⌕</button>
         </div>
     </div>
 

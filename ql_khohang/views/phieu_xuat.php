@@ -62,10 +62,10 @@ window.APP_EXTRA = <?= json_encode([
             <tr>
                 <th style="width:45px">STT</th>
                 <th>Mã phiếu</th>
-                <th>Kho</th>
-                <th>Nguồn / Đối tác</th>
-                <th>Giá trị</th>
-                <th>Thời gian</th>
+
+                <th id="cot-nguon">Nguồn nhận</th>
+                <th><button class="sap" data-sort="gia">Giá trị ↕</button></th>
+                <th><button class="sap" data-sort="ngay">Thời gian ↕</button></th>
                 <th>Tình trạng</th>
                 <th style="width:140px">Thao tác</th>
             </tr>
